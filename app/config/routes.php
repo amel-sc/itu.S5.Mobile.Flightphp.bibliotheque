@@ -10,6 +10,7 @@
 
 use App\Controller\api\FormationApiController;
 use App\Controller\TestController;
+use App\Controller\FormationController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -19,6 +20,10 @@ $router->group('', function (Router $router) use ($config) {
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
+
+        $router->group('/formation', function (Router $router) {
+            $router->get('', [FormationController::class, 'index']);
+        });
 
         $router->group('/api', function (Router $router) {
             $router->get('/formations', [FormationApiController::class, 'findAll']);

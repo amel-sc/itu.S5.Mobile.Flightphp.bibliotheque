@@ -30,7 +30,7 @@ class FormationApiController
     }
 
     // function to findAll
-    public function findAll(): void {
+    public function index(): void {
         $formation = new Formation($this->db);
         $formations = $formation->orderByColumn('id', 'ASC')->findAll();
 
