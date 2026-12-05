@@ -16,6 +16,8 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\Utils\Database;
+use PDO;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -54,13 +56,18 @@ if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExten
 // Database (SimplePdo) — optional if driver is empty
 // ---------------------------------------------------------------------------
 $db = null;
-if (DatabaseFactory::isEnabled($config)) {
-    $db = DatabaseFactory::create($config);
-    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
-    $app->map('db', function () use ($db) {
-        return $db;
-    });
-}
+// if (DatabaseFactory::isEnabled($config)) {
+//     $db = DatabaseFactory::create($config);
+//     // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
+//     $app->map('db', function () use ($db) {
+//         return $db;
+//     });
+// }
+$database = new Database();
+
+$pdo = $database->getConnection();
+
+$app->set('db', $pdo);
 
 // ---------------------------------------------------------------------------
 // Twig
@@ -120,6 +127,7 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    PDO::class => $pdo,
 ];
 
 if ($db instanceof SimplePdo) {

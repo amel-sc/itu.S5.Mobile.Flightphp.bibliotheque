@@ -18,17 +18,13 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [TestController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
+    $router->group('/formations', function (Router $router) {
+        $router->get('', [FormationController::class, 'index']);
+    });
 
-        $router->group('/formations', function (Router $router) {
-            $router->get('', [FormationController::class, 'index']);
-        });
-
-        $router->group('/api', function (Router $router) {
-            $router->get('/formations', [FormationApiController::class, 'findAll']);
-            $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
-            $router->post('/formations', [FormationApiController::class, 'add']);
-        });
-    }
+    $router->group('/api', function (Router $router) {
+        $router->get('/formations', [FormationApiController::class, 'findAll']);
+        $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
+        $router->post('/formations', [FormationApiController::class, 'add']);
+    });
 }, [SecurityHeadersMiddleware::class]);

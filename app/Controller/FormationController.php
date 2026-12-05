@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Formation;
 use flight\database\SimplePdo;
 use flight\Engine;
+use PDO;
 
 /**
  * Example CRUD-ish controller using ActiveRecord + SimplePdo.
@@ -17,13 +18,13 @@ class FormationController
     /** @var Engine<object> */
     private $app;
 
-    /** @var SimplePdo */
+    /** @var PDO */
     private $db;
 
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, PDO $db)
     {
         $this->app = $app;
         $this->db = $db;
@@ -31,8 +32,11 @@ class FormationController
 
     // function to findAll
     public function index(): void {
-        $formation = new Formation($this->db);
-        $formations = $formation->orderByColumn('id', 'ASC')->findAll();
+        $sql = "SELECT * FROM formations ORDER BY id ASC";
+
+        $stmt = $this->db->query($sql);
+
+        $formations = $stmt->fetchAll();
 
         $this->app->render('formation/index', [
             'titre' => 'Formation - Liste',
