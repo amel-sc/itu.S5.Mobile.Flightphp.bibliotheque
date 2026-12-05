@@ -8,7 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\api\FormationController;
+use App\Controller\api\FormationApiController;
 use App\Controller\TestController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -21,9 +21,9 @@ $router->group('', function (Router $router) use ($config) {
     if (DatabaseFactory::isEnabled($config)) {
 
         $router->group('/api', function (Router $router) {
-            $router->get('/formations', [FormationController::class, 'findAll']);
-            $router->get('/formations/@id:[0-9]+', [FormationController::class, 'findById']);
-            $router->post('/formations', [FormationController::class, 'add']);
+            $router->get('/formations', [FormationApiController::class, 'findAll']);
+            $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
+            $router->post('/formations', [FormationApiController::class, 'add']);
         });
     }
 }, [SecurityHeadersMiddleware::class]);
