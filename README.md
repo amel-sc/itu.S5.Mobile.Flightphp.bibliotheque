@@ -115,3 +115,125 @@ In directory `views/layouts/` :
 <?php require __DIR__ . '/../layouts/html-foot.php' ?>
 
 ```
+
+# use PDO php
+## Create connection in app/Utils/Database.php
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utils;
+
+use PDO;
+
+class Database
+{
+    private PDO $connection;
+
+    public function __construct()
+    {
+        $databasePath = dirname(__DIR__, 2)
+            . '/database.sqlite';
+
+        $this->connection = new PDO(
+            'sqlite:' . $databasePath
+        );
+
+        $this->connection->setAttribute(
+            PDO::ATTR_ERRMODE,
+            PDO::ERRMODE_EXCEPTION
+        );
+
+        $this->connection->setAttribute(
+            PDO::ATTR_DEFAULT_FETCH_MODE,
+            PDO::FETCH_ASSOC
+        );
+    }
+
+    public function getConnection(): PDO
+    {
+        return $this->connection;
+    }
+}
+```
+## rectify app/config/services.php
+### remove code for DatabaseFactory
+```php
+if (DatabaseFactory::isEnabled($config)) {
+    $db = DatabaseFactory::create($config);
+    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
+    $app->map('db', function () use ($db) {
+        return $db;
+    });
+}
+```
+### add code for Database
+```php
+use App\Utils\Database;
+use PDO;
+
+$database = new Database();
+
+$pdo = $database->getConnection();
+
+$app->set('db', $pdo);
+
+// add in the substitutions : PDO::class => $pdo,
+$substitutions = [
+    Engine::class => $app,
+    Config::class => $config,
+    Environment::class => $twig,
+    Session::class => $session,
+    PDO::class => $pdo,
+];
+```
+## usage in controller
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Model\Formation;
+use flight\database\SimplePdo;
+use flight\Engine;
+use PDO;
+
+/**
+ * Example CRUD-ish controller using ActiveRecord + SimplePdo.
+ * Run `php runway migrate` first so the posts table exists.
+ */
+class FormationController
+{
+    /** @var Engine<object> */
+    private $app;
+
+    /** @var PDO */
+    private $db;
+
+    /**
+     * @param Engine<object> $app
+     */
+    public function __construct(Engine $app, PDO $db)
+    {
+        $this->app = $app;
+        $this->db = $db;
+    }
+
+    // function to findAll
+    public function index(): void {
+        $sql = "SELECT * FROM formations ORDER BY id ASC";
+
+        $stmt = $this->db->query($sql);
+
+        $formations = $stmt->fetchAll();
+
+        $this->app->render('formation/index', [
+            'titre' => 'Formation - Liste',
+            'formations' => $formations 
+        ]);
+    }
+}
+```
