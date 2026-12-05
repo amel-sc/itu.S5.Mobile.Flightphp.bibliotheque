@@ -15,12 +15,12 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($formtions as $formation) { ?>
+            <?php foreach ($formations as $formation) { ?>
                 <tr>
-                    <th scope="row"><?= $formation['id'] ?></th>
-                    <td><?= $formation['titre'] ?></td>
-                    <td><?= $formation['description'] ?></td>
-                    <td><?= $formation['niveau'] ?></td>
+                    <th scope="row"><?= $formation->id ?></th>
+                    <td><?= $formation->titre ?></td>
+                    <td><?= $formation->description ?></td>
+                    <td><?= $formation->niveau ?></td>
                 </tr>
             <?php } ?>
         </tbody>

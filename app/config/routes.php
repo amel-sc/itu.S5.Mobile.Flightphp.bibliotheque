@@ -21,7 +21,7 @@ $router->group('', function (Router $router) use ($config) {
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
 
-        $router->group('/formation', function (Router $router) {
+        $router->group('/formations', function (Router $router) {
             $router->get('', [FormationController::class, 'index']);
         });
 

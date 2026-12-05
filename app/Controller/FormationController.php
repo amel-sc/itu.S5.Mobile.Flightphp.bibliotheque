@@ -12,7 +12,7 @@ use flight\Engine;
  * Example CRUD-ish controller using ActiveRecord + SimplePdo.
  * Run `php runway migrate` first so the posts table exists.
  */
-class FormationApiController
+class FormationController
 {
     /** @var Engine<object> */
     private $app;
