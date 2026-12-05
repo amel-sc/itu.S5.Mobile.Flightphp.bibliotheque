@@ -55,3 +55,63 @@ or (based on configuration)
 ```bash
 composer exec runway migrate
 ```
+
+# Use file .php not .twig
+## In config/bootstrap.php
+Rectify the line 
+```php
+$app->set('flight.views.extension', '.twig');
+```
+to
+```php
+$app->set('flight.views.extension', '.php');
+```
+
+## In config/services.php
+Delete this block of code
+```php
+$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+    // Allow "welcome" or "welcome.twig"
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+    $app->response()->write($twig->render($template, $data));
+});
+```
+# Use bootstrap for css and js
+- add the bootstrap file in :
+    - `public/assets/bootstrap/css/bootstrap.min.css` : for css
+    - `public/assets/bootstrap/js/bootstrap.bundle.min.css` : for js
+
+# Create layout for pages
+## Create layout
+In directory `views/layouts/` :
+- `html-head.php`
+```php
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
+    <title><?= $titre ?? 'Bibliotheque' ?></title>
+</head>
+<body>
+```
+- `html-foot.php`
+```php
+    <script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>    
+</body>
+</html>
+```
+- usage : `views/test/index.php`
+```php
+<?php require __DIR__ . '/../layouts/html-head.php' ?>
+
+<div>
+    <h1>This is a test for php file</h1>
+</div>
+
+<?php require __DIR__ . '/../layouts/html-foot.php' ?>
+
+```
