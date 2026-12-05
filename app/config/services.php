@@ -84,13 +84,13 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-    $app->response()->write($twig->render($template, $data));
-});
+// $app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+//     // Allow "welcome" or "welcome.twig"
+//     if (substr($template, -5) !== '.twig') {
+//         $template .= '.twig';
+//     }
+//     $app->response()->write($twig->render($template, $data));
+// });
 
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)

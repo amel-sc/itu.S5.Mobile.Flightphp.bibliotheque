@@ -11,12 +11,15 @@
 use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\FormationController;
+use App\Controller\TestController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
+
+    $router->get('/test', [TestController::class, 'index']);
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
