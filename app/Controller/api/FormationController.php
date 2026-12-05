@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\api;
 
 use App\Model\Formation;
 use flight\database\SimplePdo;
