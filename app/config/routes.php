@@ -8,27 +8,23 @@
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\HomeController;
-use App\Controller\PostController;
+use App\Controller\api\FormationApiController;
+use App\Controller\TestController;
 use App\Controller\FormationController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+    $router->get('/', [TestController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    $router->group('/formations', function (Router $router) {
+        $router->get('', [FormationController::class, 'index']);
+    });
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-            $router->get('/formations', [FormationController::class, 'findAll']);
-            $router->get('/formations/@id:[0-9]+', [FormationController::class, 'findById']);
-            $router->post('/formations', [FormationController::class, 'add']);
-        });
-    }
+    $router->group('/api', function (Router $router) {
+        $router->get('/formations', [FormationApiController::class, 'findAll']);
+        $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
+        $router->post('/formations', [FormationApiController::class, 'add']);
+    });
 }, [SecurityHeadersMiddleware::class]);
