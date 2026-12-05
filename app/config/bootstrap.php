@@ -64,7 +64,7 @@ $app->set('flight.log_errors', true);
 // Let Tracy handle errors when debug is on
 $app->set('flight.handle_errors', $config->isDebug() === false);
 $app->set('flight.views.path', __DIR__ . $ds . '..' . $ds . 'views');
-$app->set('flight.views.extension', '.twig');
+$app->set('flight.views.extension', '.php');
 $app->set('flight.content_length', false);
 
 // CSP nonce per request (used by SecurityHeadersMiddleware + Twig globals)

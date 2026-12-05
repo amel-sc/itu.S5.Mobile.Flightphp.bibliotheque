@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Formation;
 use flight\database\SimplePdo;
 use flight\Engine;
+use PDO;
 
 /**
  * Example CRUD-ish controller using ActiveRecord + SimplePdo.
@@ -17,61 +18,29 @@ class FormationController
     /** @var Engine<object> */
     private $app;
 
-    /** @var SimplePdo */
+    /** @var PDO */
     private $db;
 
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, PDO $db)
     {
         $this->app = $app;
         $this->db = $db;
     }
 
     // function to findAll
-    public function findAll(): void {
-        $formation = new Formation($this->db);
-        $formations = $formation->orderByColumn('id', 'ASC')->findAll();
+    public function index(): void {
+        $sql = "SELECT * FROM formations ORDER BY id ASC";
 
-        $this->app->json($formations, 200, true, 'utf-8', JSON_PRETTY_PRINT);
-    }
+        $stmt = $this->db->query($sql);
 
-    // function to create new formation
-    public function add(): void {
-        $formation = new Formation($this->db);
+        $formations = $stmt->fetchAll();
 
-        // get information from POST body
-        $data_json = file_get_contents('php://input');
-        $data = json_decode($data_json, true);
-
-        if (empty($data['titre']) || trim($data['titre']) == "") {
-            $this->app->json(['erreur' => 'Le titre est null'], 400, true, 'utf-8', JSON_PRETTY_PRINT);
-            return;
-        }
-
-        // insert new livre
-        $stmt = $formation->prepare('INSERT INTO formations (titre, description, niveau) VALUES (?,?,?)');
-        $stmt->execute([$data['titre'], $data['description'], $data['niveau']]); 
-        
-        $this->app->json(['message' => "Nombre de ligne affectée : ".$stmt->rowCount()], 201, true, 'utf-8', JSON_PRETTY_PRINT);
-    }
-
-    // function to find one formation by id
-    public function findById($id): void {
-        $formation = new Formation($this->db);
-        $formation->find((int) $id);
-
-        if (!$formation->isHydrated()) {
-            $this->app->json(['error' => 'Formation not found'], 404);
-            return;
-        }
-
-        $this->app->json([
-            'id' => $formation->id,
-            'titre' => $formation->titre,
-            'decription' => $formation->decription,
-            'niveau' => $formation->niveau,
-        ], 200, true, 'utf-8', JSON_PRETTY_PRINT);
+        $this->app->render('formation/index', [
+            'titre' => 'Formation - Liste',
+            'formations' => $formations 
+        ]);
     }
 }

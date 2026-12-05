@@ -12,29 +12,21 @@ use flight\Engine;
  *
  * No Flight:: facade. No $_ENV. Inject what you need.
  */
-class HomeController
+class TestController
 {
     /** @var Engine<object> */
     private $app;
 
-    /** @var Config */
-    private $config;
-
     /**
      * @param Engine<object> $app
      */
-    public function __construct(Engine $app, Config $config)
+    public function __construct(Engine $app)
     {
         $this->app = $app;
-        $this->config = $config;
     }
 
     public function index(): void
     {
-        $this->app->render('welcome', [
-            'message' => 'You are gonna do great things!',
-            'env' => $this->config->env(),
-            'debug' => $this->config->isDebug(),
-        ]);
+        $this->app->render('test/index');
     }
 }
