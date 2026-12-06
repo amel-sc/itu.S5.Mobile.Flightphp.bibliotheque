@@ -1,28 +1,27 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Model;
 
 use flight\ActiveRecord;
+use PDO;
 
-/**
- * Example ActiveRecord model for the posts table.
- *
- * @property int         $id
- * @property string      $titre
- * @property string      $description
- * @property string      $niveau
- *
- * @link https://docs.flightphp.com/awesome-plugins/active-record
- */
 class Formation extends ActiveRecord
 {
-    /**
-     * @param mixed $databaseConnection PDO / SimplePdo / mysqli connection
-     */
-    public function __construct($databaseConnection)
+    private PDO $db;
+
+    public function __construct(PDO $db)
     {
-        parent::__construct($databaseConnection, 'formations');
+        parent::__construct($db, 'formations');
+
+        $this->db = $db;
+    }
+
+    public function getAllFormation()
+    {
+        $sql = "SELECT * FROM formations ORDER BY id ASC";
+
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
