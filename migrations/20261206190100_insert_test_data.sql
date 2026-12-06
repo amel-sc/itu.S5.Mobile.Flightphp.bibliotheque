@@ -23,10 +23,18 @@ VALUES
 -- =========================================
 -- 3. UTILISATEURS
 -- Mot de passe de test : password
--- Le hash ci-dessous est un hash bcrypt.
+-- Hash bcrypt
 -- =========================================
 INSERT
-    OR IGNORE INTO utilisateur (id, nom, prenom, email, mdp, id_role, id_langue)
+    OR IGNORE INTO utilisateur (
+        id,
+        nom,
+        prenom,
+        email,
+        mdp,
+        id_role,
+        id_langue
+    )
 VALUES
     (
         1,
@@ -90,7 +98,13 @@ VALUES
 -- 5. AUTEURS
 -- =========================================
 INSERT
-    OR IGNORE INTO auteur (id, nom, prenom, date_naissance, biographie)
+    OR IGNORE INTO auteur (
+        id,
+        nom,
+        prenom,
+        date_naissance,
+        biographie
+    )
 VALUES
     (
         1,
@@ -104,7 +118,7 @@ VALUES
         'Verne',
         'Jules',
         '1828-02-08',
-        'Écrivain français, connu pour ses romans d aventure.'
+        'Écrivain français, connu pour ses romans d’aventure.'
     ),
     (
         3,
@@ -130,6 +144,8 @@ VALUES
 
 -- =========================================
 -- 6. LIVRES
+-- Attention : nb_exemplaires n'existe pas
+-- dans la structure actuelle de la table livre.
 -- =========================================
 INSERT
     OR IGNORE INTO livre (
@@ -139,8 +155,7 @@ INSERT
         annee,
         resume,
         id_auteur,
-        id_genre,
-        nb_exemplaires
+        id_genre
     )
 VALUES
     (
@@ -150,8 +165,7 @@ VALUES
         1862,
         'Un roman historique racontant le parcours de Jean Valjean.',
         1,
-        1,
-        5
+        1
     ),
     (
         2,
@@ -160,18 +174,16 @@ VALUES
         1870,
         'Un voyage extraordinaire dans les profondeurs des océans.',
         2,
-        2,
-        3
+        2
     ),
     (
         3,
         '9782070612759',
         'Le Petit Prince',
         1943,
-        'Un conte philosophique racontant les aventures d un petit prince.',
+        'Un conte philosophique racontant les aventures d’un petit prince.',
         3,
-        1,
-        8
+        1
     ),
     (
         4,
@@ -180,8 +192,7 @@ VALUES
         2008,
         'Un ouvrage consacré aux bonnes pratiques de programmation.',
         4,
-        3,
-        4
+        3
     ),
     (
         5,
@@ -190,10 +201,12 @@ VALUES
         1949,
         'Un roman dystopique décrivant une société totalitaire.',
         5,
-        2,
-        6
+        2
     );
 
+-- =========================================
+-- 7. STATUTS DES PRÊTS
+-- =========================================
 INSERT
     OR IGNORE INTO statut_pret (id, nom)
 VALUES
