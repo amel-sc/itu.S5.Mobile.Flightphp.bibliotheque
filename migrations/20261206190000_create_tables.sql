@@ -63,10 +63,7 @@ CREATE TABLE IF NOT EXISTS livre (
     resume TEXT,
     id_auteur INTEGER NOT NULL,
     id_genre INTEGER NOT NULL,
-    nb_exemplaires INTEGER NOT NULL DEFAULT 1 CHECK (nb_exemplaires >= 0),
     date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    date_modification TEXT,
-    deleted_at TEXT,
     FOREIGN KEY (id_auteur) REFERENCES auteur(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_genre) REFERENCES genre(id) ON DELETE RESTRICT
 );
@@ -95,7 +92,6 @@ CREATE TABLE IF NOT EXISTS pret (
     id_bibliothecaire INTEGER NOT NULL,
     date_pret TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_retour_prevue TEXT NOT NULL,
-    date_retour_effective TEXT,
     id_statut INTEGER NOT NULL,
     FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE RESTRICT,
