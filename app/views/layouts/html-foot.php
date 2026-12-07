@@ -1,3 +1,8 @@
-    <script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>    
+    </main>
+
+</div>
+
+<script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

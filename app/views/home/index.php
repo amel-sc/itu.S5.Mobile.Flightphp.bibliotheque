@@ -1,8 +1,5 @@
-<?php require __DIR__ . '/../layouts/html-head.php' ?>
-<?php require __DIR__ . '/../layouts/header.php' ?>
+<?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
-<div class="container">
-    <h1>Welcome !</h1>
-</div>
+<h1>Bienvenue dans notre bibliothèque</h1>
 
-<?php require __DIR__ . '/../layouts/html-foot.php' ?>
+<?php require __DIR__ . '/../layouts/html-foot.php'; ?>
