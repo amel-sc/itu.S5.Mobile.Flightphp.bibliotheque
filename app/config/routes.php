@@ -31,6 +31,6 @@ $router->group('', function (Router $router) use ($config, $app) {
     // home
     $router->group('', function (Router $router) {
         $router->get('/home', [HomeController::class, 'index']);
-    }, [AuthController::class]);
+    }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);

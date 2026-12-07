@@ -147,7 +147,10 @@ class AuthController
             return;
         }
 
-        $this->app->redirect('/');
+        // save user id in sessino
+        $_SESSION['id_user'] = $user['id'];
+
+        $this->app->redirect('/home');
     }
 
     // function to show page connexion

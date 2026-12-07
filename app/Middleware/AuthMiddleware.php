@@ -15,7 +15,7 @@ class AuthMiddleware
 
     public function before(array $params): void
     {
-        if (empty($_SESSION['user_id'])) {
+        if (empty($_SESSION['id_user'])) {
             $this->app->redirect('/connexion');
             exit;
         }
