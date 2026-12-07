@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use App\Model\Langue;
+use App\Model\Role;
 use flight\Engine;
 use PDO;
 
@@ -13,16 +14,19 @@ class AuthController
     private Engine $app;
     private Utilisateur $utilisateur;
     private Langue $langue;
+    private Role $role;
 
     public function __construct(
         Engine $app, 
         Utilisateur $utilisateur,
         Langue $langue,
+        Role $role,
     )
     {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
+        $this->role = $role;
     }
 
     public function inscription() {
@@ -65,8 +69,20 @@ class AuthController
             return;
         }
 
-        // create user
-        
+        // find role for adherent
+        $role = $this->role->findByNom("adherent");
+
+        // data for insertion
+        $new = [
+            'email' => $data['email'],
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'id_langue' => $data['langue'],
+            'id_role' => $role['id'],
+            'mdp' => $data['mdp']
+        ];
+
+        $this->utilisateur->new($new);
 
         $this->app->redirect('/connexion');
     }
