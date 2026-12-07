@@ -13,12 +13,12 @@
     <form action="/connexion" method="post">
         <div class="form-field mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com">
+            <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com" required>
         </div>
         <div class="form-field mb-3">
             <label for="pwd-input" class="form-label">Mot de passe</label>
             <div class="input-group">
-                <input type="password" class="form-control" id="pwd-input" name="mdp">
+                <input type="password" class="form-control" id="pwd-input" name="mdp" required>
                 <button id="pwd-btn" class="btn-outline theme-secondary input-group-btn" type="button">Afficher</button>
             </div>
         </div>
