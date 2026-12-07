@@ -16,6 +16,7 @@ use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
+use App\Middleware\AdminMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
@@ -39,11 +40,12 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/home', [HomeController::class, 'index']);
         // deconnexion
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
-        // adherent
-        $router->group('/adherent', function (Router $router) {
-            $router->get('', [AdherentController::class, 'index']);
-        }, [AuthMiddleware::class, [RoleMiddleware::class, 'roles' => ['admin']]]);
     }, [AuthMiddleware::class]);
+
+    // adherent
+    $router->group('/adherent', function (Router $router) {
+        $router->get('', [AdherentController::class, 'index']);
+    }, [AuthMiddleware::class, AdminMiddleware::class]);
 
     // not found
     $app->map('notFound', function () use ($app) {

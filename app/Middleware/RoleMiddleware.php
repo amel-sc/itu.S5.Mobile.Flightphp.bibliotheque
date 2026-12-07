@@ -6,11 +6,12 @@ use flight\Engine;
 use App\Model\Utilisateur;
 use App\Model\Role;
 
-class RoleMiddleware
+abstract class RoleMiddleware
 {
     private Engine $app;
     private Utilisateur $utilisateur;
     private Role $role;
+    protected array $rolesAutorises = [];
 
     public function __construct(
         Engine $app, 
@@ -25,14 +26,14 @@ class RoleMiddleware
 
     public function before(array $params): void
     {
-        $rolesAutorises = $params['roles'] ?? [];
-
         // find utilisateur by id
         $user = $this->utilisateur->findById($_SESSION['id_user']);
 
-        $roleUtilisateur = $this->role->findById($user['id_role']);
+        $role = $this->role->findById($user['id_role']);
 
-        if (!in_array($roleUtilisateur, $rolesAutorises, true)) {
+        $roleUtilisateur = $role['nom'];
+
+        if (!in_array($roleUtilisateur, $this->rolesAutorises, true)) {
             $this->app->response()->status(403);
 
             $this->app->render('erreurs/403', [
