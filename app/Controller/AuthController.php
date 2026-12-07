@@ -6,7 +6,7 @@ use App\Model\Formation;
 use flight\Engine;
 use PDO;
 
-class FormationController
+class AuthController
 {
     private Engine $app;
 
@@ -15,7 +15,7 @@ class FormationController
         $this->app = $app;
     }
 
-    public function index(): void
+    public function connexion()
     {
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
