@@ -65,6 +65,9 @@ class AuthController
             return;
         }
 
+        // create user
+        
+
         $this->app->redirect('/connexion');
     }
 

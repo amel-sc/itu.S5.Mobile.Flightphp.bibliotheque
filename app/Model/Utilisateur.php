@@ -12,6 +12,23 @@ class Utilisateur {
         $this->db = $db;
     }
 
+    // function to create user
+    function new($data) {
+        $sql = "INSERT INTO utilisateur (nom, prenom, email, mdp, id_role, id_langue) VALUES (?, ?, ?, ?, ?, ?)";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            $data['nom'],
+            $data['prenom'],
+            $data['email'],
+            $data['mdp'],
+            $data['id_role'],
+            $data['id_langue']
+        ]);
+
+        return $stmt->rowCount();
+    }
+
     // function to verify if utilisateur email exist
     function findByEmail($email) {
         $sql = "SELECT * FROM utilisateur WHERE email = ?";
