@@ -24,6 +24,11 @@ use App\Utils\Config;
 use App\Utils\Env;
 use flight\Engine;
 
+// open session if not exist
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Layer 1: .env / real environment (secrets + deploy overrides)
 Env::load($projectRoot . $ds . '.env');
 

@@ -9,22 +9,17 @@
  */
 
 use App\Controller\api\FormationApiController;
-use App\Controller\TestController;
+use App\Controller\HomeController;
 use App\Controller\FormationController;
+use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [TestController::class, 'index']);
+    $router->get('/', [HomeController::class, 'index']);
+    // auth
+    $router->get('/connexion', [AuthController::class, 'afficherConnexion']);
+    $router->post('/connexion', [AuthController::class, 'connexion']);
 
-    $router->group('/formations', function (Router $router) {
-        $router->get('', [FormationController::class, 'index']);
-    });
-
-    $router->group('/api', function (Router $router) {
-        $router->get('/formations', [FormationApiController::class, 'findAll']);
-        $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
-        $router->post('/formations', [FormationApiController::class, 'add']);
-    });
 }, [SecurityHeadersMiddleware::class]);
