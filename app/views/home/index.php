@@ -2,7 +2,7 @@
 <?php require __DIR__ . '/../layouts/header.php' ?>
 
 <div class="container">
-    <h1>Welcome !</h1>
+    <h1>Bienvenue !</h1>
 </div>
 
 <?php require __DIR__ . '/../layouts/html-foot.php' ?>

@@ -10,10 +10,12 @@
 
 use App\Controller\api\FormationApiController;
 use App\Controller\HomeController;
+use App\Controller\AdherentController;
 use App\Controller\FormationController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
@@ -37,6 +39,10 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/home', [HomeController::class, 'index']);
         // deconnexion
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+        // adherent
+        $router->group('/adherent', function (Router $router) {
+            $router->get('', [AdherentController::class, 'index']);
+        }, [AuthMiddleware::class, [RoleMiddleware::class, 'roles' => ['admin']]]);
     }, [AuthMiddleware::class]);
 
     // not found
