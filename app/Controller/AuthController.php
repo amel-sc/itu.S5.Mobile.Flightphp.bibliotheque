@@ -34,6 +34,21 @@ class AuthController
         $request = $this->app->request();
         $data = $request->data->getData();
 
+        // verify if data sended are empty
+        if (
+            !isset($data['email']) || 
+            !isset($data['nom']) || 
+            !isset($data['prenom']) || 
+            !isset($data['langue']) || 
+            !isset($data['mdp'])
+        ) {
+            FlashData::setFlash("inscription-error", "Une erreur s'est produite lors de l'inscription");
+            FlashData::setOldInput($old);
+
+            $this->app->redirect('/inscription');
+            return;
+        }
+
         $old = [
             'email' => $data['email'],
             'nom' => $data['nom'],
@@ -106,6 +121,15 @@ class AuthController
         // get data from post
         $request = $this->app->request();
         $data = $request->data->getData();
+
+        // verify if value sended are empty
+        if (!isset($data['email']) || !isset($data['mdp'])) {
+            FlashData::setFlash("connexion-error", "Email ou mot de passe incorrect");
+            FlashData::setOldInput($old);
+
+            $this->app->redirect('/connexion');
+            return;
+        }
         
         $old = [
             'email' => $data['email'],
