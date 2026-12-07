@@ -29,6 +29,18 @@ class AuthController
         $this->role = $role;
     }
 
+    // function to disconnect 
+    public function deconnexion() {
+        // Vider les données de session
+        $_SESSION = [];
+
+        // Détruire la session
+        session_destroy();
+
+        // Rediriger vers la connexion
+        $this->app->redirect('/connexion');
+    }
+
     // function to control connexion
     public function inscription() {
         // get data from post
