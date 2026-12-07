@@ -154,4 +154,79 @@ class Livre
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // Vérifier si un ISBN existe déjà
+    public function isbnExiste(string $isbn, int $idExclu = 0): bool
+    {
+        $sql = "SELECT COUNT(*) FROM livre
+            WHERE isbn = :isbn
+            AND deleted_at IS NULL";
+
+        if ($idExclu > 0) {
+            $sql .= " AND id != :id";
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':isbn', $isbn);
+
+        if ($idExclu > 0) {
+            $stmt->bindValue(':id', $idExclu, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    // Créer un livre
+    public function creer(array $donnees): bool
+    {
+        $sql = "INSERT INTO livre (
+                isbn, titre, annee, resume,
+                id_auteur, id_genre, nombre_exemplaires
+            ) VALUES (
+                :isbn, :titre, :annee, :resume,
+                :id_auteur, :id_genre, :nombre_exemplaires
+            )";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':isbn' => $donnees['isbn'],
+            ':titre' => $donnees['titre'],
+            ':annee' => $donnees['annee'],
+            ':resume' => $donnees['resume'],
+            ':id_auteur' => $donnees['id_auteur'],
+            ':id_genre' => $donnees['id_genre'],
+            ':nombre_exemplaires' => $donnees['nombre_exemplaires']
+        ]);
+    }
+
+    // Modifier un livre
+    public function modifier(int $id, array $donnees): bool
+    {
+        $sql = "UPDATE livre SET
+                isbn = :isbn,
+                titre = :titre,
+                annee = :annee,
+                resume = :resume,
+                id_auteur = :id_auteur,
+                id_genre = :id_genre,
+                nombre_exemplaires = :nombre_exemplaires
+            WHERE id = :id
+            AND deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':isbn' => $donnees['isbn'],
+            ':titre' => $donnees['titre'],
+            ':annee' => $donnees['annee'],
+            ':resume' => $donnees['resume'],
+            ':id_auteur' => $donnees['id_auteur'],
+            ':id_genre' => $donnees['id_genre'],
+            ':nombre_exemplaires' => $donnees['nombre_exemplaires'],
+            ':id' => $id
+        ]);
+    }
 }
