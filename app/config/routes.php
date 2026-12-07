@@ -13,6 +13,7 @@ use App\Controller\HomeController;
 use App\Controller\FormationController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
+use App\Middleware\AuthMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
@@ -27,5 +28,9 @@ $router->group('', function (Router $router) use ($config, $app) {
     // inscription
     $router->get('/inscription', [AuthController::class, 'afficherInscription']);
     $router->post('/inscription', [AuthController::class, 'inscription']);
+    // home
+    $router->group('', function (Router $router) {
+        $router->get('/home', [HomeController::class, 'index']);
+    }, [AuthController::class]);
 
 }, [SecurityHeadersMiddleware::class]);

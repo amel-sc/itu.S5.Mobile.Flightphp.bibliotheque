@@ -29,6 +29,7 @@ class AuthController
         $this->role = $role;
     }
 
+    // function to control connexion
     public function inscription() {
         // get data from post
         $request = $this->app->request();
