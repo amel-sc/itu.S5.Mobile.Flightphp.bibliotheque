@@ -96,7 +96,8 @@ class AuthController
             'titre' => 'Inscription',
             'langues' => $langues,
             'erreur' => FlashData::getFlash("inscription-error"),
-            'old' => FlashData::getOldInput()
+            'old' => FlashData::getOldInput(),
+            'nonce' => $this->app->get('csp_nonce')
         ]);
     }
 
@@ -130,7 +131,8 @@ class AuthController
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
             'erreur' => FlashData::getFlash("connexion-error"),
-            'old' => FlashData::getOldInput()
+            'old' => FlashData::getOldInput(),
+            'nonce' => $this->app->get('csp_nonce')
         ]);
     }
 }
