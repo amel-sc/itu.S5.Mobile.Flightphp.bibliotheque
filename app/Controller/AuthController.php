@@ -27,14 +27,17 @@ class AuthController
         // find utilisateur by email
         $user = $this->utilisateur->findByEmail($data['email']);
 
-        if (!$user) {
-            FlashData::setFlash("connexion-error", "Email introuvable");
+        if (!$user || !password_verify($data['mdp'], $user['mdp'])) {
+            FlashData::setFlash("connexion-error", "Email ou mot de passe incorrect");
             FlashData::setOldInput([
                 'email' => $data['email']
             ]);
+
+            $this->app->redirect('/connexion');
+            return;
         }
 
-        $this->app->redirect('/connexion');
+        $this->app->redirect('/');
     }
 
     // function to show page connexion
