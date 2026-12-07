@@ -8,8 +8,9 @@ INSERT
 VALUES
     (1, 'admin'),
     (2, 'bibliothecaire'),
-    (3, 'adherent');
-
+    (3, 'adherent'),
+    (4, 'utilisateur');
+    
 -- =========================================
 -- 2. LANGUES
 -- =========================================
