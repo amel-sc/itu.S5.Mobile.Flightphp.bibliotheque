@@ -21,13 +21,4 @@ $router->group('', function (Router $router) use ($config) {
     // auth
     $router->get('/connexion', [AuthController::class, 'connexion']);
 
-    $router->group('/formations', function (Router $router) {
-        $router->get('', [FormationController::class, 'index']);
-    });
-
-    $router->group('/api', function (Router $router) {
-        $router->get('/formations', [FormationApiController::class, 'findAll']);
-        $router->get('/formations/@id:[0-9]+', [FormationApiController::class, 'findById']);
-        $router->post('/formations', [FormationApiController::class, 'add']);
-    });
 }, [SecurityHeadersMiddleware::class]);
