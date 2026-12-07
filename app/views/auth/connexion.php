@@ -1,8 +1,10 @@
 <?php require __DIR__ . '/../layouts/html-head.php' ?>
 
 <div class="container">
-    <?php if (isset($_GET['email']) && isset($_GET['mdp'])) { ?>
-        <p><?= $_GET['email'] ?> - <?= $_GET['mdp'] ?></p>
+    <?php if (isset($erreur)) { ?>
+        <div class="alert theme-danger" role="alert">
+        <p><?= $erreur ?></p>
+        </div>
     <?php } ?>
 
     <h1>Connexion</h1>

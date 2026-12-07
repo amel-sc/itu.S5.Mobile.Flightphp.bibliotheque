@@ -15,14 +15,14 @@ class Utilisateur {
     // function to verify if utilisateur email exist
     function findByEmail($email) {
         $sql = "SELECT * FROM utilisateur WHERE email = ?";
-        $stmt = dbconnect()->prepare($sql);
+        $stmt = $this->db->prepare($sql);
 
         $stmt->execute([$email]);
 
         // récupère UNE seule ligne
-        $email = $stmt->fetch(PDO::FETCH_ASSOC);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $email; // false si aucun résultat
+        return $user; // false si aucun résultat
     }
 }
 ?>
