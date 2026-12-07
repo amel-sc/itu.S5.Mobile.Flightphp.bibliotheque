@@ -23,7 +23,7 @@
             <button class="btn-solid theme-primary" type="submit">Se connecter</button>
         </div>
         <p class="mb-3"><a class="hover:link-70" href="#">Mot de passe oublié</a></p>
-        <p class="mb-3"><a class="hover:link-70" href="#">Créer un compte</a></p>
+        <p class="mb-3"><a class="hover:link-70" href="/inscription">Créer un compte</a></p>
     </form>
 </div>
 

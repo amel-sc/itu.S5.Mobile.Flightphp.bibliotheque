@@ -38,7 +38,7 @@
         <div class="d-grid gap-2 mb-3">
             <button class="btn-solid theme-primary" type="submit">S'inscrire</button>
         </div>
-        <p class="mb-3"><a class="hover:link-70" href="#">Se connecter</a></p>
+        <p class="mb-3"><a class="hover:link-70" href="/connexion">Se connecter</a></p>
     </form>
 </div>
 

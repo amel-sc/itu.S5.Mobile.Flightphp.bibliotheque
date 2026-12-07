@@ -21,7 +21,7 @@ class Utilisateur {
             $data['nom'],
             $data['prenom'],
             $data['email'],
-            password_hash($data['mdp']),
+            password_hash($data['mdp'], PASSWORD_DEFAULT),
             $data['id_role'],
             $data['id_langue']
         ]);
