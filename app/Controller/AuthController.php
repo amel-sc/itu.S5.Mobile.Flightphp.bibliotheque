@@ -25,6 +25,29 @@ class AuthController
         $this->langue = $langue;
     }
 
+    public function inscription() {
+        // get data from post
+        $request = $this->app->request();
+        $data = $request->data->getData();
+
+        // verify if email already exist
+        $user = $this->utilisateur->findByEmail($data['email']);
+        if ($user) {
+            FlashData::setFlash("inscription-error", "Email est déjà associé à un compte");
+            FlashData::setOldInput([
+                'email' => $data['email'],
+                'nom' => $data['nom'],
+                'prenom' => $data['prenom'],
+                'langue' => $data['langue'],
+            ]);
+
+            $this->app->redirect('/inscription');
+            return;
+        }
+
+        $this->app->redirect('/connexion');
+    }
+
     // funciton to get page inscription
     public function afficherInscription()
     {

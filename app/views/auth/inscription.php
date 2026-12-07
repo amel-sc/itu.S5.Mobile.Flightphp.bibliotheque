@@ -23,7 +23,7 @@
             <label for="langue" class="form-label">Langue</label>
             <select class="form-control" name="langue" id="langue">
                 <?php foreach($langues as $langue) { ?>
-                    <option value="<?= $langue['id'] ?>" <?= ($old['langue'] != null && $old['langue'] == $langue['id']) ? 'selected' : '' ?>><?= $langue['nom'] ?></option>
+                    <option value="<?= $langue['id'] ?>" <?= ($old['langue'] ?? null) == $langue['id'] ? 'selected' : '' ?>><?= $langue['nom'] ?></option>
                 <?php } ?>
             </select>
         </div>

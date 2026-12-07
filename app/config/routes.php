@@ -24,5 +24,6 @@ $router->group('', function (Router $router) use ($config) {
     $router->post('/connexion', [AuthController::class, 'connexion']);
     // inscription
     $router->get('/inscription', [AuthController::class, 'afficherInscription']);
+    $router->post('/inscription', [AuthController::class, 'inscription']);
 
 }, [SecurityHeadersMiddleware::class]);
