@@ -64,7 +64,9 @@ CREATE TABLE IF NOT EXISTS livre (
     resume TEXT,
     id_auteur INTEGER NOT NULL,
     id_genre INTEGER NOT NULL,
+    nombre_exemplaires INTEGER NOT NULL DEFAULT 1 CHECK (nombre_exemplaires >= 0),
     date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (id_auteur) REFERENCES auteur(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_genre) REFERENCES genre(id) ON DELETE RESTRICT
 );
@@ -74,6 +76,8 @@ CREATE INDEX IF NOT EXISTS idx_livre_titre ON livre(titre);
 CREATE INDEX IF NOT EXISTS idx_livre_auteur ON livre(id_auteur);
 
 CREATE INDEX IF NOT EXISTS idx_livre_genre ON livre(id_genre);
+
+CREATE INDEX IF NOT EXISTS idx_livre_deleted_at ON livre(deleted_at);
 
 -- =========================================
 -- 7. TABLE STATUT_PRET
@@ -101,6 +105,8 @@ CREATE TABLE IF NOT EXISTS pret (
 );
 
 CREATE INDEX IF NOT EXISTS idx_pret_statut_retour ON pret(id_statut, date_retour_prevue);
+
+CREATE INDEX IF NOT EXISTS idx_pret_livre ON pret(id_livre);
 
 -- =========================================
 -- 9. TABLE TYPE_TOKEN
@@ -152,3 +158,48 @@ CREATE TABLE IF NOT EXISTS notification (
     date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE CASCADE
 );
+
+-- =========================================
+-- 13. VUE : LIVRES
+-- =========================================
+DROP VIEW IF EXISTS v_livres;
+
+CREATE VIEW v_livres AS
+SELECT
+    l.id,
+    l.isbn,
+    l.titre,
+    l.annee,
+    l.resume,
+    l.id_auteur,
+    l.id_genre,
+    l.nombre_exemplaires,
+    l.date_creation,
+    l.deleted_at,
+    a.nom AS nom_auteur,
+    a.prenom AS prenom_auteur,
+    g.nom AS nom_genre,
+    (
+        SELECT
+            COUNT(*)
+        FROM
+            pret p
+            INNER JOIN statut_pret sp ON sp.id = p.id_statut
+        WHERE
+            p.id_livre = l.id
+            AND LOWER(sp.nom) IN ('en cours', 'en_cours')
+    ) AS exemplaires_empruntes,
+    l.nombre_exemplaires - (
+        SELECT
+            COUNT(*)
+        FROM
+            pret p
+            INNER JOIN statut_pret sp ON sp.id = p.id_statut
+        WHERE
+            p.id_livre = l.id
+            AND LOWER(sp.nom) IN ('en cours', 'en_cours')
+    ) AS exemplaires_disponibles
+FROM
+    livre l
+    INNER JOIN auteur a ON a.id = l.id_auteur
+    INNER JOIN genre g ON g.id = l.id_genre;
