@@ -8,7 +8,9 @@ INSERT
 VALUES
     (1, 'admin'),
     (2, 'bibliothecaire'),
-    (3, 'adherent');
+    (3, 'adherent'),
+    (4, 'visiteur');
+
 
 -- =========================================
 -- 2. LANGUES
@@ -23,7 +25,6 @@ VALUES
 -- =========================================
 -- 3. UTILISATEURS
 -- Mot de passe de test : password
--- Hash bcrypt
 -- =========================================
 INSERT
     OR IGNORE INTO utilisateur (
@@ -144,8 +145,6 @@ VALUES
 
 -- =========================================
 -- 6. LIVRES
--- Attention : nb_exemplaires n'existe pas
--- dans la structure actuelle de la table livre.
 -- =========================================
 INSERT
     OR IGNORE INTO livre (
@@ -155,7 +154,8 @@ INSERT
         annee,
         resume,
         id_auteur,
-        id_genre
+        id_genre,
+        nombre_exemplaires
     )
 VALUES
     (
@@ -165,7 +165,8 @@ VALUES
         1862,
         'Un roman historique racontant le parcours de Jean Valjean.',
         1,
-        1
+        1,
+        5
     ),
     (
         2,
@@ -174,7 +175,8 @@ VALUES
         1870,
         'Un voyage extraordinaire dans les profondeurs des océans.',
         2,
-        2
+        2,
+        4
     ),
     (
         3,
@@ -183,7 +185,8 @@ VALUES
         1943,
         'Un conte philosophique racontant les aventures d’un petit prince.',
         3,
-        1
+        1,
+        6
     ),
     (
         4,
@@ -192,6 +195,7 @@ VALUES
         2008,
         'Un ouvrage consacré aux bonnes pratiques de programmation.',
         4,
+        3,
         3
     ),
     (
@@ -201,7 +205,8 @@ VALUES
         1949,
         'Un roman dystopique décrivant une société totalitaire.',
         5,
-        2
+        2,
+        4
     );
 
 -- =========================================
@@ -213,3 +218,22 @@ VALUES
     (1, 'en_cours'),
     (2, 'rendu'),
     (3, 'annule');
+
+-- =========================================
+-- 8. PRÊTS DE TEST
+-- =========================================
+INSERT
+    OR IGNORE INTO pret (
+        id,
+        id_livre,
+        id_utilisateur,
+        id_bibliothecaire,
+        date_pret,
+        date_retour_prevue,
+        id_statut
+    )
+VALUES
+    (1, 1, 3, 2, '2026-12-01', '2026-12-15', 1),
+    (2, 1, 4, 2, '2026-12-02', '2026-12-16', 1),
+    (3, 2, 5, 2, '2026-12-03', '2026-12-17', 1),
+    (4, 3, 3, 2, '2026-11-20', '2026-12-04', 2);

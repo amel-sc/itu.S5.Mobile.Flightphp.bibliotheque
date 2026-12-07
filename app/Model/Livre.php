@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Model;
+
+use PDO;
+
+class Livre
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    // Rechercher les livres avec filtres et pagination
+    public function rechercher(
+        string $recherche = '',
+        int $genre = 0,
+        bool $disponible = false,
+        string $tri = 'titre',
+        string $ordre = 'ASC',
+        int $limite = 10,
+        int $offset = 0
+    ): array {
+
+        $colonnesTri = [
+            'titre' => 'titre',
+            'auteur' => 'nom_auteur',
+            'annee' => 'annee',
+            'genre' => 'nom_genre'
+        ];
+
+        if (!isset($colonnesTri[$tri])) {
+            $tri = 'titre';
+        }
+
+        $ordre = strtoupper($ordre);
+        if ($ordre !== 'ASC' && $ordre !== 'DESC') {
+            $ordre = 'ASC';
+        }
+
+        $sql = "SELECT * FROM v_livres WHERE deleted_at IS NULL";
+        $params = [];
+
+        if ($recherche !== '') {
+            $sql .= " AND (
+                titre LIKE :recherche
+                OR nom_auteur LIKE :recherche
+                OR prenom_auteur LIKE :recherche
+                OR isbn LIKE :recherche
+            )";
+
+            $params[':recherche'] = '%' . $recherche . '%';
+        }
+
+        if ($genre > 0) {
+            $sql .= " AND id_genre = :genre";
+            $params[':genre'] = $genre;
+        }
+
+        if ($disponible) {
+            $sql .= " AND exemplaires_disponibles > 0";
+        }
+
+        $sql .= " ORDER BY " . $colonnesTri[$tri] . " " . $ordre;
+        $sql .= " LIMIT :limite OFFSET :offset";
+
+        $stmt = $this->db->prepare($sql);
+
+        foreach ($params as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur);
+        }
+
+        $stmt->bindValue(':limite', max(1, $limite), PDO::PARAM_INT);
+        $stmt->bindValue(':offset', max(0, $offset), PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Compter les livres correspondant aux filtres
+    public function compter(
+        string $recherche = '',
+        int $genre = 0,
+        bool $disponible = false
+    ): int {
+
+        $sql = "SELECT COUNT(*) FROM v_livres WHERE deleted_at IS NULL";
+        $params = [];
+
+        if ($recherche !== '') {
+            $sql .= " AND (
+                titre LIKE :recherche
+                OR nom_auteur LIKE :recherche
+                OR prenom_auteur LIKE :recherche
+                OR isbn LIKE :recherche
+            )";
+
+            $params[':recherche'] = '%' . $recherche . '%';
+        }
+
+        if ($genre > 0) {
+            $sql .= " AND id_genre = :genre";
+            $params[':genre'] = $genre;
+        }
+
+        if ($disponible) {
+            $sql .= " AND exemplaires_disponibles > 0";
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    // Trouver un livre par son identifiant
+    public function trouver(int $id): ?array
+    {
+        $sql = "SELECT *
+            FROM v_livres
+            WHERE id = :id
+            AND deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        $livre = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $livre !== false ? $livre : null;
+    }
+
+    // Récupérer l'historique des prêts d'un livre
+    public function historiquePrets(int $idLivre): array
+    {
+        $sql = "SELECT
+                p.id,
+                p.date_emprunt,
+                p.date_retour_prevue,
+                p.date_retour_effective,
+                sp.nom AS statut,
+                u.nom AS nom_adherent,
+                u.prenom AS prenom_adherent
+            FROM pret p
+            INNER JOIN statut_pret sp ON sp.id = p.id_statut
+            INNER JOIN utilisateur u ON u.id = p.id_utilisateur
+            WHERE p.id_livre = :idLivre
+            ORDER BY p.date_emprunt DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':idLivre' => $idLivre]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
