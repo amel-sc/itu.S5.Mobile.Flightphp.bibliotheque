@@ -16,8 +16,10 @@ use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+$router->group('', function (Router $router) use ($config, $app) {
+    $router->get('/', function () use ($app) {
+        $app->redirect('/connexion');
+    });
     // auth
     // connexion
     $router->get('/connexion', [AuthController::class, 'afficherConnexion']);
