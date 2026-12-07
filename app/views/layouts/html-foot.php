@@ -1,3 +1,3 @@
-    <script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>    
+    <script nonce="<?= htmlspecialchars($nonce) ?>" src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>    
 </body>
 </html>
