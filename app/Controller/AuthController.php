@@ -20,12 +20,10 @@ class AuthController
     // function to ccontrol connexion
     public function connexion() {
         // get data from post
-        $data = $this->app->data->getData();
+        $request = $this->app->request();
+        $data = $request->data->getData();
 
-        $this->app->redirect('auth/connexion', [
-            'email' => $data['email'],
-            'mdp' => $data['mdp'],
-        ]);
+        $this->app->redirect('/connexion?email=' . $data['email'] . '&mdp=' . $data['mdp']);
     }
 
     // function to show page connexion

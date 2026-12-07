@@ -19,6 +19,7 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
     // auth
-    $router->get('/connexion', [AuthController::class, 'connexion']);
+    $router->get('/connexion', [AuthController::class, 'afficherConnexion']);
+    $router->post('/connexion', [AuthController::class, 'connexion']);
 
 }, [SecurityHeadersMiddleware::class]);
