@@ -13,11 +13,11 @@
     <form action="/inscription" method="post">
         <div class="form-field mb-3">
             <label for="nom" class="form-label">Nom</label>
-            <input type="nom" class="form-control" id="nom" name="nom" value="<?= $old['nom'] ?? '' ?>" placeholder="name@example.com">
+            <input type="nom" class="form-control" id="nom" name="nom" value="<?= $old['nom'] ?? '' ?>" placeholder="Jane">
         </div>
         <div class="form-field mb-3">
-            <label for="prenom" class="form-label">Email</label>
-            <input type="prenom" class="form-control" id="prenom" name="prenom" value="<?= $old['prenom'] ?? '' ?>" placeholder="name@example.com">
+            <label for="prenom" class="form-label">Prenom</label>
+            <input type="prenom" class="form-control" id="prenom" name="prenom" value="<?= $old['prenom'] ?? '' ?>" placeholder="Doe">
         </div>
         <div class="form-field mb-3">
             <label for="email" class="form-label">Email</label>
@@ -28,10 +28,9 @@
             <input type="password" class="form-control" id="email" name="mdp">
         </div>
         <div class="d-grid gap-2 mb-3">
-            <button class="btn-solid theme-primary" type="submit">Se connecter</button>
+            <button class="btn-solid theme-primary" type="submit">S'inscrire</button>
         </div>
-        <p class="mb-3"><a class="hover:link-70" href="#">Mot de passe oublié</a></p>
-        <p class="mb-3"><a class="hover:link-70" href="#">Créer un compte</a></p>
+        <p class="mb-3"><a class="hover:link-70" href="#">Se connecter</a></p>
     </form>
 </div>
 
