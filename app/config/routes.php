@@ -30,7 +30,10 @@ $router->group('', function (Router $router) use ($config, $app) {
     $router->post('/inscription', [AuthController::class, 'inscription']);
     // home
     $router->group('', function (Router $router) {
+        // acceuil
         $router->get('/home', [HomeController::class, 'index']);
+        // deconnexion
+        $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
     }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);
