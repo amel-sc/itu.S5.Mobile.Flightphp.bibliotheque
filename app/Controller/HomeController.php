@@ -4,14 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Utils\Config;
 use flight\Engine;
 
-/**
- * Welcome page controller — canonical controller example for the skeleton.
- *
- * No Flight:: facade. No $_ENV. Inject what you need.
- */
 class HomeController
 {
     private Engine $app;
@@ -23,6 +17,9 @@ class HomeController
 
     public function index(): void
     {
-        $this->app->render('home/index');
+        $this->app->render('home/index', [
+            'titre' => 'Accueil - Bibliothèque',
+            'role' => 'visiteur'
+        ]);
     }
 }
