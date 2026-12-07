@@ -1,13 +1,15 @@
 <?php require __DIR__ . '/../layouts/html-head.php' ?>
 
 <div class="container">
+    
+    <h1>Connexion</h1>
+
     <?php if (isset($erreur)) { ?>
-        <div class="alert theme-danger" role="alert">
-        <p><?= $erreur ?></p>
+        <div class="alert theme-danger mb-3" role="alert">
+            <p><?= $erreur ?></p>
         </div>
     <?php } ?>
 
-    <h1>Connexion</h1>
     <form action="/connexion" method="post">
         <div class="form-field mb-3">
             <label for="email" class="form-label">Email</label>

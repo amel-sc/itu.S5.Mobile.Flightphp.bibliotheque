@@ -3,6 +3,23 @@
 namespace App\Utils;
 
 class FlashData {
+    // flash for inputs
+    // set old input value
+    public static function setOldInput(array $data): void
+    {
+        $_SESSION['old_input'] = $data;
+    }
+
+    // get old input value
+    public static function getOldInput(): array
+    {
+        $data = $_SESSION['old_input'] ?? [];
+
+        unset($_SESSION['old_input']);
+
+        return $data;
+    }
+
     // fucntion to set flash data
     public static function setFlash(string $type, string $message): void
     {
