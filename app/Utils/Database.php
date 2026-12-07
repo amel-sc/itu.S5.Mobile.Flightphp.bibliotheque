@@ -13,7 +13,7 @@ class Database
     public function __construct()
     {
         $databasePath = dirname(__DIR__, 2)
-            . '/database.sqlite';
+            . '/bibliotheque.sqlite';
 
         $this->connection = new PDO(
             'sqlite:' . $databasePath

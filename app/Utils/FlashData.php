@@ -32,8 +32,30 @@ class FlashData {
         $message = $_SESSION['flash'][$type] ?? null;
     
         unset($_SESSION['flash'][$type]);
-    
+
         return $message;
+    }
+
+    // générer un jeton unique pour un formulaire (anti double envoi)
+    public static function genererJeton(string $formulaire): string
+    {
+        $jeton = bin2hex(random_bytes(16));
+
+        $_SESSION['jetons'][$formulaire][$jeton] = true;
+
+        return $jeton;
+    }
+
+    // vérifier et consommer un jeton : true une seule fois par jeton
+    public static function consommerJeton(string $formulaire, string $jeton): bool
+    {
+        if ($jeton === '' || !isset($_SESSION['jetons'][$formulaire][$jeton])) {
+            return false;
+        }
+
+        unset($_SESSION['jetons'][$formulaire][$jeton]);
+
+        return true;
     }
 }
 ?>
