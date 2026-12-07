@@ -18,6 +18,16 @@ class AuthController
         $this->utilisateur = $utilisateur;
     }
 
+    // funciton to get page inscription
+    public function afficherInscription()
+    {
+        $this->app->render('auth/inscription', [
+            'titre' => 'Inscription',
+            'erreur' => FlashData::getFlash("inscription-error"),
+            'old' => FlashData::getOldInput()
+        ]);
+    }
+
     // function to ccontrol connexion
     public function connexion() {
         // get data from post
