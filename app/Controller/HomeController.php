@@ -23,6 +23,8 @@ class HomeController
 
     public function index(): void
     {
-        $this->app->render('home/index');
+        $this->app->render('home/index', [
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
     }
 }
