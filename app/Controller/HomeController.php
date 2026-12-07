@@ -12,14 +12,10 @@ use flight\Engine;
  *
  * No Flight:: facade. No $_ENV. Inject what you need.
  */
-class TestController
+class HomeController
 {
-    /** @var Engine<object> */
-    private $app;
+    private Engine $app;
 
-    /**
-     * @param Engine<object> $app
-     */
     public function __construct(Engine $app)
     {
         $this->app = $app;
@@ -27,6 +23,6 @@ class TestController
 
     public function index(): void
     {
-        $this->app->render('test/index');
+        $this->app->render('home/index');
     }
 }

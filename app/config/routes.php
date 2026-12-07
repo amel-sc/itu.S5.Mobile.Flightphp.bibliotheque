@@ -9,7 +9,7 @@
  */
 
 use App\Controller\api\FormationApiController;
-use App\Controller\TestController;
+use App\Controller\HomeController;
 use App\Controller\FormationController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -17,7 +17,7 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [TestController::class, 'index']);
+    $router->get('/', [HomeController::class, 'index']);
     // auth
     $router->get('/connexion', [AuthController::class, 'connexion']);
 
