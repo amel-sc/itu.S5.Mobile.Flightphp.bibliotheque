@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use flight\Engine;
 use PDO;
@@ -23,7 +24,14 @@ class AuthController
         $request = $this->app->request();
         $data = $request->data->getData();
 
-        $this->app->redirect('/connexion?email=' . $data['email'] . '&mdp=' . $data['mdp']);
+        // find utilisateur by email
+        $user = $this->utilisateur->findByEmail($data['email']);
+
+        if (!$user) {
+            FlashData::setFlash("connexion-error", "Email introuvable");
+        }
+
+        $this->app->redirect('/connexion');
     }
 
     // function to show page connexion
@@ -31,6 +39,7 @@ class AuthController
     {
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
+            'erreur' => FlashData::getFlash("connexion-error")
         ]);
     }
 }
