@@ -136,25 +136,23 @@ class Livre
     public function historiquePrets(int $idLivre): array
     {
         $sql = "SELECT
-                p.id,
-                p.date_emprunt,
-                p.date_retour_prevue,
-                p.date_retour_effective,
-                sp.nom AS statut,
-                u.nom AS nom_adherent,
-                u.prenom AS prenom_adherent
-            FROM pret p
-            INNER JOIN statut_pret sp ON sp.id = p.id_statut
-            INNER JOIN utilisateur u ON u.id = p.id_utilisateur
-            WHERE p.id_livre = :idLivre
-            ORDER BY p.date_emprunt DESC";
+            p.id,
+            p.date_pret AS date_emprunt,
+            p.date_retour_prevue,
+            sp.nom AS statut,
+            u.nom AS nom_adherent,
+            u.prenom AS prenom_adherent
+        FROM pret p
+        INNER JOIN statut_pret sp ON sp.id = p.id_statut
+        INNER JOIN utilisateur u ON u.id = p.id_utilisateur
+        WHERE p.id_livre = :idLivre
+        ORDER BY p.date_pret DESC";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':idLivre' => $idLivre]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-
     // Vérifier si un ISBN existe déjà
     public function isbnExiste(string $isbn, int $idExclu = 0): bool
     {

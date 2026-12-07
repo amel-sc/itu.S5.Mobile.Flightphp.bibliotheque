@@ -1,18 +1,54 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
+<?php
+$peutGerer = in_array($role, ['admin', 'bibliothecaire'], true);
+$peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
+?>
+
 <div class="container-fluid">
 
     <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4">
+
         <h1>Détails du livre</h1>
 
         <a href="/livres" class="btn btn-outline-secondary">
             Retour au catalogue
         </a>
+
     </div>
 
-    <!-- Informations du livre -->
+    <!-- Actions -->
+    <div class="d-flex gap-2 mb-4">
+
+        <?php if ($peutGerer) { ?>
+
+            <a href="/gestion/livres/<?= $livre['id'] ?>/modifier" class="btn btn-warning">
+                Modifier
+            </a>
+
+            <form method="POST" action="/gestion/livres/<?= $livre['id'] ?>/supprimer"
+                onsubmit="return confirm('Voulez-vous vraiment supprimer ce livre ?');">
+                <button type="submit" class="btn btn-danger">
+                    Supprimer
+                </button>
+            </form>
+
+        <?php } ?>
+
+        <?php if ($peutPreter && $livre['exemplaires_disponibles'] > 0) { ?>
+
+            <a href="/gestion/prets/nouveau?livre=<?= $livre['id'] ?>" class="btn btn-success">
+                Prêter
+            </a>
+
+        <?php } ?>
+
+    </div>
+
+    <!-- Informations générales -->
     <div class="card mb-4">
+
         <div class="card-header bg-primary text-white">
             Informations générales
         </div>
@@ -49,15 +85,16 @@
 
             <p>
                 <strong>Nombre d'exemplaires :</strong>
-                <?= $livre['nombre_exemplaires'] ?>
+                <?= (int) $livre['nombre_exemplaires'] ?>
             </p>
 
             <p>
                 <strong>Exemplaires disponibles :</strong>
 
                 <span class="badge <?= $livre['exemplaires_disponibles'] > 0 ? 'bg-success' : 'bg-danger' ?>">
-                    <?= $livre['exemplaires_disponibles'] ?>
+                    <?= (int) $livre['exemplaires_disponibles'] ?>
                 </span>
+
             </p>
 
             <hr>
@@ -65,93 +102,103 @@
             <h5>Résumé</h5>
 
             <p>
-                <?= nl2br(htmlspecialchars($livre['resume'] ?? 'Aucun résumé disponible.', ENT_QUOTES, 'UTF-8')) ?>
+                <?= nl2br(htmlspecialchars(
+                    $livre['resume'] ?? 'Aucun résumé disponible.',
+                    ENT_QUOTES,
+                    'UTF-8'
+                )) ?>
             </p>
 
         </div>
+
     </div>
 
-    <!-- Historique des prêts -->
-    <div class="card mb-4">
+    <!-- Historique des prêts : réservé aux utilisateurs connectés -->
+    <?php if ($role !== 'visiteur') { ?>
 
-        <div class="card-header bg-dark text-white">
-            Historique des prêts
-        </div>
+        <div class="card mb-4">
 
-        <div class="card-body">
+            <div class="card-header bg-dark text-white">
+                Historique des prêts
+            </div>
 
-            <?php if (count($historiquePrets) > 0) { ?>
+            <div class="card-body">
 
-                <div class="table-responsive">
+                <?php if (count($historiquePrets) > 0) { ?>
 
-                    <table class="table table-striped align-middle">
+                    <div class="table-responsive">
 
-                        <thead>
-                            <tr>
-                                <th>Adhérent</th>
-                                <th>Date d'emprunt</th>
-                                <th>Retour prévu</th>
-                                <th>Retour effectif</th>
-                                <th>Statut</th>
-                            </tr>
-                        </thead>
+                        <table class="table table-striped align-middle">
 
-                        <tbody>
-
-                            <?php foreach ($historiquePrets as $pret) { ?>
-
+                            <thead>
                                 <tr>
-
-                                    <td>
-                                        <?= htmlspecialchars(
-                                            $pret['prenom_adherent'] . ' ' . $pret['nom_adherent'],
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars($pret['date_emprunt'], ENT_QUOTES, 'UTF-8') ?>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars($pret['date_retour_prevue'], ENT_QUOTES, 'UTF-8') ?>
-                                    </td>
-
-                                    <td>
-                                        <?= htmlspecialchars(
-                                            $pret['date_retour_effective'] ?? 'Non retourné',
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
-                                    </td>
-
-                                    <td>
-                                        <span class="badge bg-secondary">
-                                            <?= htmlspecialchars($pret['statut'], ENT_QUOTES, 'UTF-8') ?>
-                                        </span>
-                                    </td>
-
+                                    <th>Adhérent</th>
+                                    <th>Date d'emprunt</th>
+                                    <th>Retour prévu</th>
+                                    <th>Retour effectif</th>
+                                    <th>Statut</th>
                                 </tr>
+                            </thead>
 
-                            <?php } ?>
+                            <tbody>
 
-                        </tbody>
+                                <?php foreach ($historiquePrets as $pret) { ?>
 
-                    </table>
+                                    <tr>
 
-                </div>
+                                        <td>
+                                            <?= htmlspecialchars(
+                                                $pret['prenom_adherent'] . ' ' . $pret['nom_adherent'],
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>
+                                        </td>
 
-            <?php } else { ?>
+                                        <td>
+                                            <?= htmlspecialchars($pret['date_emprunt'], ENT_QUOTES, 'UTF-8') ?>
+                                        </td>
 
-                <div class="alert alert-info mb-0">
-                    Aucun prêt enregistré pour ce livre.
-                </div>
+                                        <td>
+                                            <?= htmlspecialchars($pret['date_retour_prevue'], ENT_QUOTES, 'UTF-8') ?>
+                                        </td>
 
-            <?php } ?>
+                                        <td>
+                                            <?= htmlspecialchars(
+                                                $pret['date_retour_effective'] ?? 'Non retourné',
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>
+                                        </td>
+
+                                        <td>
+                                            <span class="badge bg-secondary">
+                                                <?= htmlspecialchars($pret['statut'], ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
+                                        </td>
+
+                                    </tr>
+
+                                <?php } ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <?php } else { ?>
+
+                    <div class="alert alert-info mb-0">
+                        Aucun prêt enregistré pour ce livre.
+                    </div>
+
+                <?php } ?>
+
+            </div>
 
         </div>
-    </div>
+
+    <?php } ?>
 
 </div>
 

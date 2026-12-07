@@ -1,9 +1,40 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
+<?php
+$paramsTri = [
+    'q' => $recherche,
+    'genre' => $idGenre,
+    'disponible' => $disponible ? 1 : 0
+];
+
+function lienTri(string $colonne, string $libelle, string $tri, string $ordre, array $params): string
+{
+    $nouvelOrdre = 'ASC';
+
+    if ($tri === $colonne && $ordre === 'ASC') {
+        $nouvelOrdre = 'DESC';
+    }
+
+    $params['tri'] = $colonne;
+    $params['ordre'] = $nouvelOrdre;
+
+    return '<a class="text-white text-decoration-none" href="/livres?' .
+        htmlspecialchars(http_build_query($params), ENT_QUOTES, 'UTF-8') .
+        '">' . htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') . '</a>';
+}
+?>
+
 <div class="container-fluid">
 
+    <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Catalogue des livres</h1>
+
+        <?php if (in_array($role, ['admin', 'bibliothecaire'], true)) { ?>
+            <a href="/gestion/livres/nouveau" class="btn btn-success">
+                Ajouter un livre
+            </a>
+        <?php } ?>
     </div>
 
     <!-- Recherche et filtres -->
@@ -43,31 +74,36 @@
 
     </form>
 
-    <!-- Résultats -->
+    <!-- Nombre de résultats -->
     <p>
-        <?= $pagination->getTotalItems() ?>
-        livre(s) trouvé(s).
+        <strong><?= $pagination->getTotalItems() ?></strong>
+        résultat(s) trouvé(s).
     </p>
 
     <?php if (count($livres) > 0) { ?>
 
+        <!-- Tableau des livres -->
         <div class="table-responsive">
+
             <table class="table table-striped table-hover align-middle">
 
                 <thead class="table-dark">
                     <tr>
-                        <th>Titre</th>
-                        <th>Auteur</th>
-                        <th>Genre</th>
-                        <th>Année</th>
+                        <th><?= lienTri('titre', 'Titre', $tri, $ordre, $paramsTri) ?></th>
+                        <th><?= lienTri('auteur', 'Auteur', $tri, $ordre, $paramsTri) ?></th>
+                        <th><?= lienTri('genre', 'Genre', $tri, $ordre, $paramsTri) ?></th>
+                        <th><?= lienTri('annee', 'Année', $tri, $ordre, $paramsTri) ?></th>
                         <th>Disponibilité</th>
                         <th>Action</th>
                     </tr>
                 </thead>
 
                 <tbody>
+
                     <?php foreach ($livres as $livre) { ?>
+
                         <tr>
+
                             <td>
                                 <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>
                             </td>
@@ -84,7 +120,9 @@
                                 <?= htmlspecialchars($livre['nom_genre'], ENT_QUOTES, 'UTF-8') ?>
                             </td>
 
-                            <td><?= htmlspecialchars((string) $livre['annee'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <?= htmlspecialchars((string) $livre['annee'], ENT_QUOTES, 'UTF-8') ?>
+                            </td>
 
                             <td>
                                 <span class="badge <?= $livre['exemplaires_disponibles'] > 0 ? 'bg-success' : 'bg-danger' ?>">
@@ -98,40 +136,54 @@
                                     Détails
                                 </a>
                             </td>
+
                         </tr>
+
                     <?php } ?>
+
                 </tbody>
 
             </table>
+
         </div>
 
         <!-- Pagination -->
-        <nav aria-label="Pagination des livres">
-            <ul class="pagination justify-content-center">
+        <?php if ($pagination->getTotalPages() > 1) { ?>
 
-                <li class="page-item <?= $pagination->getCurrentPage() <= 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $pagination->url($pagination->getCurrentPage() - 1) ?>">
-                        Précédent
-                    </a>
-                </li>
+            <nav aria-label="Pagination des livres">
 
-                <?php for ($i = 1; $i <= $pagination->getTotalPages(); $i++) { ?>
-                    <li class="page-item <?= $i === $pagination->getCurrentPage() ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= $pagination->url($i) ?>">
-                            <?= $i ?>
+                <ul class="pagination justify-content-center">
+
+                    <li class="page-item <?= $pagination->getCurrentPage() <= 1 ? 'disabled' : '' ?>">
+                        <a class="page-link"
+                            href="<?= htmlspecialchars($pagination->url($pagination->getCurrentPage() - 1), ENT_QUOTES, 'UTF-8') ?>">
+                            Précédent
                         </a>
                     </li>
-                <?php } ?>
 
-                <li
-                    class="page-item <?= $pagination->getCurrentPage() >= $pagination->getTotalPages() ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= $pagination->url($pagination->getCurrentPage() + 1) ?>">
-                        Suivant
-                    </a>
-                </li>
+                    <?php for ($i = 1; $i <= $pagination->getTotalPages(); $i++) { ?>
 
-            </ul>
-        </nav>
+                        <li class="page-item <?= $i === $pagination->getCurrentPage() ? 'active' : '' ?>">
+                            <a class="page-link" href="<?= htmlspecialchars($pagination->url($i), ENT_QUOTES, 'UTF-8') ?>">
+                                <?= $i ?>
+                            </a>
+                        </li>
+
+                    <?php } ?>
+
+                    <li
+                        class="page-item <?= $pagination->getCurrentPage() >= $pagination->getTotalPages() ? 'disabled' : '' ?>">
+                        <a class="page-link"
+                            href="<?= htmlspecialchars($pagination->url($pagination->getCurrentPage() + 1), ENT_QUOTES, 'UTF-8') ?>">
+                            Suivant
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        <?php } ?>
 
     <?php } else { ?>
 

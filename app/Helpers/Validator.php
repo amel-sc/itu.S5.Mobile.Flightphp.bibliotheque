@@ -69,7 +69,7 @@ class Validator
 
                     case 'isbn':
                         $valid = $this->isValidIsbn((string) $value);
-                        $message = "Le numéro ISBN est invalide.";
+                        $message = "ISBN invalide (10 ou 13 chiffres).";
                         break;
 
                     case 'equal':

@@ -8,7 +8,7 @@ use App\Helpers\Pagination;
 use flight\Engine;
 use App\Model\Auteur;
 use App\Helpers\Validator;
-use flight\Session;
+use App\Utils\FlashData;
 
 class LivreController
 {
@@ -16,20 +16,17 @@ class LivreController
     private Livre $livre;
     private Genre $genre;
     private Auteur $auteur;
-    private Session $session;
 
     public function __construct(
         Engine $app,
         Livre $livre,
         Genre $genre,
-        Auteur $auteur,
-        Session $session
+        Auteur $auteur
     ) {
         $this->app = $app;
         $this->livre = $livre;
         $this->genre = $genre;
         $this->auteur = $auteur;
-        $this->session = $session;
     }
 
     // Afficher la liste des livres
@@ -86,7 +83,7 @@ class LivreController
         ]);
     }
     // Afficher les détails d'un livre
-    public function show(int $id): void
+    public function show(string $id): void
     {
         $livre = $this->livre->trouver($id);
 
@@ -99,23 +96,15 @@ class LivreController
 
         $this->app->render('livres/detail', [
             'titre' => $livre['titre'],
-            'role' => 'visiteur',
+            'role' => 'admin',
             'livre' => $livre,
             'historiquePrets' => $historiquePrets
         ]);
     }
 
-    private function nouveauJeton(): int
+    private function nouveauJeton(): string
     {
-        $jeton = random_int(100000000, 999999999);
-
-        $jetons = $this->session->get('livre_creation_jetons', []);
-
-        $jetons[(string) $jeton] = true;
-
-        $this->session->set('livre_creation_jetons', $jetons);
-
-        return $jeton;
+        return FlashData::genererJeton('livre_creation');
     }
 
     // Afficher le formulaire d'ajout
@@ -140,15 +129,10 @@ class LivreController
     {
         $donnees = $this->app->request()->data->getData();
 
-        // Vérifier le jeton du formulaire
-        $jeton = $donnees['jeton'] ?? '';
+        // Vérifier et consommer le jeton du formulaire (anti double envoi)
+        $jeton = (string) ($donnees['jeton'] ?? '');
 
-        $jetons = $this->session->get('livre_creation_jetons', []);
-
-        if (
-            !ctype_digit((string) $jeton)
-            || !isset($jetons[(string) $jeton])
-        ) {
+        if (!FlashData::consommerJeton('livre_creation', $jeton)) {
             $erreurs = [
                 'jeton' => ['Ce formulaire a déjà été envoyé ou a expiré.']
             ];
@@ -167,11 +151,6 @@ class LivreController
 
             return;
         }
-
-        // Consommer le jeton avant toute création
-        unset($jetons[(string) $jeton]);
-
-        $this->session->set('livre_creation_jetons', $jetons);
 
         // Valider les données
         $validator = new Validator();
@@ -228,7 +207,7 @@ class LivreController
     }
 
     // Afficher le formulaire de modification
-    public function edit(int $id): void
+    public function edit(string $id): void
     {
         $livre = $this->livre->trouver($id);
 
@@ -250,7 +229,7 @@ class LivreController
     }
 
     // Enregistrer les modifications
-    public function update(int $id): void
+    public function update(string $id): void
     {
         $livre = $this->livre->trouver($id);
 
