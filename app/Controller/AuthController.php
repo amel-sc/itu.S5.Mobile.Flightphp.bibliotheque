@@ -29,6 +29,9 @@ class AuthController
 
         if (!$user) {
             FlashData::setFlash("connexion-error", "Email introuvable");
+            FlashData::setOldInput([
+                'email' => $data['email']
+            ]);
         }
 
         $this->app->redirect('/connexion');
@@ -39,7 +42,8 @@ class AuthController
     {
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
-            'erreur' => FlashData::getFlash("connexion-error")
+            'erreur' => FlashData::getFlash("connexion-error"),
+            'old' => FlashData::getOldInput()
         ]);
     }
 }

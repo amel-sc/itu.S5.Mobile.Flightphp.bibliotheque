@@ -13,7 +13,7 @@
     <form action="/connexion" method="post">
         <div class="form-field mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com">
+            <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com">
         </div>
         <div class="form-field mb-3">
             <label for="mdp" class="form-label">Mot de passe</label>
