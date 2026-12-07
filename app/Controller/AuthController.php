@@ -30,16 +30,27 @@ class AuthController
         $request = $this->app->request();
         $data = $request->data->getData();
 
+        $old = [
+            'email' => $data['email'],
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'langue' => $data['langue'],
+        ];
+
         // verify if email already exist
         $user = $this->utilisateur->findByEmail($data['email']);
         if ($user) {
             FlashData::setFlash("inscription-error", "Email est déjà associé à un compte");
-            FlashData::setOldInput([
-                'email' => $data['email'],
-                'nom' => $data['nom'],
-                'prenom' => $data['prenom'],
-                'langue' => $data['langue'],
-            ]);
+            FlashData::setOldInput($old);
+
+            $this->app->redirect('/inscription');
+            return;
+        }
+
+        // verify if langue exist
+        if (!$this->langue->findById($data['langue'])) {
+            FlashData::setFlash("inscription-error", "Une erreur s'est produite lors de l'inscription");
+            FlashData::setOldInput($old);
 
             $this->app->redirect('/inscription');
             return;
@@ -66,15 +77,17 @@ class AuthController
         // get data from post
         $request = $this->app->request();
         $data = $request->data->getData();
+        
+        $old = [
+            'email' => $data['email'],
+        ];
 
         // find utilisateur by email
         $user = $this->utilisateur->findByEmail($data['email']);
 
         if (!$user || !password_verify($data['mdp'], $user['mdp'])) {
             FlashData::setFlash("connexion-error", "Email ou mot de passe incorrect");
-            FlashData::setOldInput([
-                'email' => $data['email']
-            ]);
+            FlashData::setOldInput($old);
 
             $this->app->redirect('/connexion');
             return;
