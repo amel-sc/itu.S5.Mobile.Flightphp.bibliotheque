@@ -12,9 +12,11 @@
             <label for="mdp" class="form-label">Mot de passe</label>
             <input type="password" class="form-control" id="email" name="mdp">
         </div>
-        <div class="d-grid gap-2">
+        <div class="d-grid gap-2 mb-3">
             <button class="btn-solid theme-primary" type="submit">Se connecter</button>
         </div>
+        <p class="mb-3"><a class="hover:link-70" href="#">Mot de passe oublié</a></p>
+        <p class="mb-3"><a class="hover:link-70" href="#">Créer un compte</a></p>
     </form>
 </div>
 
