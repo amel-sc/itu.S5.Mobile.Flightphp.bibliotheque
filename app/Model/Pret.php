@@ -132,4 +132,161 @@ class Pret
 
         return (int) $stmt->fetchColumn();
     }
+    public function trouver(int $id): ?array
+    {
+        $sql = "SELECT *
+            FROM v_prets
+            WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        $pret = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($pret === false) {
+            return null;
+        }
+
+        return $pret;
+    }
+    public function creer(int $idLivre, int $idUtilisateur): array
+    {
+        try {
+            $this->db->beginTransaction();
+
+            // 1. Vérifier que le livre existe et n'est pas supprimé
+            $sql = "SELECT nombre_exemplaires
+                FROM livre
+                WHERE id = :id
+                AND deleted_at IS NULL";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':id' => $idLivre]);
+
+            $livre = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($livre === false) {
+                $this->db->rollBack();
+                return [
+                    'succes' => false,
+                    'message' => 'Livre introuvable.'
+                ];
+            }
+
+            // 2. Vérifier le nombre d'exemplaires disponibles
+            $sql = "SELECT COUNT(*)
+                FROM pret p
+                INNER JOIN statut_pret s ON s.id = p.id_statut
+                WHERE p.id_livre = :id_livre
+                AND LOWER(s.nom) IN ('en cours', 'en_cours')";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':id_livre' => $idLivre]);
+
+            $empruntes = (int) $stmt->fetchColumn();
+
+            if ($empruntes >= (int) $livre['nombre_exemplaires']) {
+                $this->db->rollBack();
+                return [
+                    'succes' => false,
+                    'message' => 'Aucun exemplaire disponible.'
+                ];
+            }
+
+            // 3. Vérifier que l'adhérent n'a pas déjà 3 prêts en cours
+            $sql = "SELECT COUNT(*)
+                FROM pret p
+                INNER JOIN statut_pret s ON s.id = p.id_statut
+                WHERE p.id_utilisateur = :id_utilisateur
+                AND LOWER(s.nom) IN ('en cours', 'en_cours')";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':id_utilisateur' => $idUtilisateur]);
+
+            $nombrePrets = (int) $stmt->fetchColumn();
+
+            if ($nombrePrets >= 3) {
+                $this->db->rollBack();
+                return [
+                    'succes' => false,
+                    'message' => 'Vous avez déjà atteint la limite de 3 prêts.'
+                ];
+            }
+
+            // 4. Récupérer le statut en cours
+            $sql = "SELECT id
+                FROM statut_pret
+                WHERE LOWER(nom) IN ('en cours', 'en_cours')
+                LIMIT 1";
+
+            $stmt = $this->db->query($sql);
+            $idStatut = $stmt->fetchColumn();
+
+            if ($idStatut === false) {
+                $this->db->rollBack();
+                return [
+                    'succes' => false,
+                    'message' => 'Statut en cours introuvable.'
+                ];
+            }
+
+            // 5. Créer le prêt
+            $sql = "INSERT INTO pret (
+                    id_livre,
+                    id_utilisateur,
+                    date_retour_prevue,
+                    id_statut
+                )
+                VALUES (
+                    :id_livre,
+                    :id_utilisateur,
+                    DATE('now', '+14 days'),
+                    :id_statut
+                )";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ':id_livre' => $idLivre,
+                ':id_utilisateur' => $idUtilisateur,
+                ':id_statut' => $idStatut
+            ]);
+
+            $this->db->commit();
+
+            return [
+                'succes' => true,
+                'message' => 'Livre emprunté avec succès.'
+            ];
+
+        } catch (\Throwable $e) {
+
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            return [
+                'succes' => false,
+                'message' => 'Une erreur est survenue lors de la création du prêt.'
+            ];
+        }
+    }
+    public function retourner(int $id): bool
+    {
+        $sql = "UPDATE pret
+            SET id_statut = (
+                SELECT id FROM statut_pret
+                WHERE LOWER(nom) = 'rendu'
+                LIMIT 1
+            )
+            WHERE id = :id
+            AND id_statut IN (
+                SELECT id FROM statut_pret
+                WHERE LOWER(nom) IN ('en cours', 'en_cours')
+            )";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->rowCount() > 0;
+    }
 }

@@ -93,13 +93,11 @@ CREATE TABLE IF NOT EXISTS pret (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL,
     id_utilisateur INTEGER NOT NULL,
-    id_bibliothecaire INTEGER NOT NULL,
     date_pret TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_retour_prevue TEXT NOT NULL,
     id_statut INTEGER NOT NULL,
     FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE RESTRICT,
-    FOREIGN KEY (id_bibliothecaire) REFERENCES utilisateur(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_statut) REFERENCES statut_pret(id) ON DELETE RESTRICT
 );
 
