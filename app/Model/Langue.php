@@ -12,6 +12,18 @@ class Langue {
         $this->db = $db;
     }
 
+    // function to find all langue
+    function findAll() {
+        $sql = "SELECT * FROM langue";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $langues = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $langues;
+    }
+
     // function to find langue by id
     function findById($id) {
         $sql = "SELECT * FROM langue WHERE id = ?";

@@ -20,6 +20,14 @@
             <input type="prenom" class="form-control" id="prenom" name="prenom" value="<?= $old['prenom'] ?? '' ?>" placeholder="Doe">
         </div>
         <div class="form-field mb-3">
+            <label for="langue" class="form-label">Langue</label>
+            <select class="form-control" name="langue" id="langue">
+                <?php foreach($langues as $langue) { ?>
+                    <option value="<?= $langue['id'] ?>"><?= $langue['nom'] ?></option>
+                <?php } ?>
+            </select>
+        </div>
+        <div class="form-field mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com">
         </div>
