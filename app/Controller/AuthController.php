@@ -56,6 +56,15 @@ class AuthController
             return;
         }
 
+        // verify passwords length
+        if (strlen($data['mdp']) < 8) {
+            FlashData::setFlash("inscription-error", "Mot de passe trop court");
+            FlashData::setOldInput($old);
+
+            $this->app->redirect('/inscription');
+            return;
+        }
+
         $this->app->redirect('/connexion');
     }
 
