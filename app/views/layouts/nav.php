@@ -26,7 +26,8 @@ $menus = [
         'Catalogue' => '/catalogue',
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
-        'Tableau de bord' => '/dashboard'
+        'Tableau de bord' => '/dashboard',
+        'Profil' => '/profil'
     ],
 
     'admin' => [
@@ -35,7 +36,8 @@ $menus = [
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
         'Tableau de bord' => '/dashboard',
-        'Comptes' => '/comptes'
+        'Comptes' => '/comptes',
+        'Profil' => '/profil'
     ]
 ];
 

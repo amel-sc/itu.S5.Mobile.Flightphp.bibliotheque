@@ -43,7 +43,7 @@ $router->group('', function (Router $router) use ($config, $app) {
         // deconnexion
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
         // utilisateur
-        $router->group('/user', function (Router $router) { 
+        $router->group('/profil', function (Router $router) { 
             $router->get('', [UtilisateurController::class, 'index']);
         });
     }, [AuthMiddleware::class]);

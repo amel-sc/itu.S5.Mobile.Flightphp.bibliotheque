@@ -31,7 +31,7 @@ class UtilisateurController
             return;
         }
 
-        $this->app->render('user/index', [
+        $this->app->render('profil/index', [
             'titre' => 'Profil utilisateur',
             'utilisateur' => $user,
             'nonce' => $this->app->get('csp_nonce')
