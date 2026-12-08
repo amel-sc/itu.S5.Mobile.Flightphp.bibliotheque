@@ -21,7 +21,7 @@ class Utilisateur
 
         $stmt = $this->db->prepare($sql);
 
-        $stmt->execute([$data['nom'], $data['prenom'], $data['email'], $data['id_langue'], $data['id']]);
+        $stmt->execute([$data['nom'], $data['prenom'], $data['email'], $data['langue'], $data['id']]);
 
         return $stmt->rowCount();
     }

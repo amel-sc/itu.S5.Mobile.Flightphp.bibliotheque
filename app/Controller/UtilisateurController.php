@@ -30,12 +30,26 @@ class UtilisateurController
         // get data sended
         $data = $this->app->request()->data->getData();
 
+        // find utilisateur in session
+        if (!isset($_SESSION['id_user'])) {
+            FlashData::set('erreur', 'Erreur lors de la modification du profil');
+            $this->app->redirect('/profil/form');
+            return;
+        }
+
         $old = [
             'email' => (string) ($data['email'] ?? ''),
             'nom' => (string) ($data['nom'] ?? ''),
             'prenom' => (string) ($data['prenom'] ?? ''),
             'langue' => (string) ($data['langue'] ?? ''),
         ];
+
+        // verify if email already exist
+        if ($this->utilisateur->findByEmail($old['email'])) {
+            FlashData::set('erreur', 'Email est déjà associé à un compte');
+            $this->app->redirect('/profil/form');
+            return;
+        }
 
         // champs obligatoire
         if (
@@ -45,9 +59,17 @@ class UtilisateurController
             || $old['langue'] === ''
             || !isset($data['mdp'])
         ) { 
+            FlashData::setFlash('erreur', 'Formulaire invalide');
             FlashData::setOldInput($old);
             $this->app->redirect('/profil/form');
+            return;
         }
+
+        // create data for profil modification
+        $dataModif = $old;
+        $dataModif['id'] = $_SESSION['id_user'];
+
+        $this->utilisateur->updateProfil($dataModif);
 
         $this->app->redirect('/profil/form');
     }
@@ -69,6 +91,8 @@ class UtilisateurController
             'titre' => 'Profil utilisateur',
             'utilisateur' => $user,
             'langues' => $langues,
+            'erreur' => FlashData::get('erreur'),
+            'old' => FlashData::getOldInput(),
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }
