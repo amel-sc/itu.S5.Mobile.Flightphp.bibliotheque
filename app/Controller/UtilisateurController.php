@@ -43,6 +43,13 @@ class UtilisateurController
             return;
         }
 
+        // verify if utilisateur is already deleted
+        if ($utilisateur['deleted_at']) {
+            FlashData::setFlash("erreur", "Utilisateur déjà supprimé.");
+            $this->app->redirect('/user');
+            return;
+        }
+
         // delete user
         $this->utilisateur->deleteById($id);
 

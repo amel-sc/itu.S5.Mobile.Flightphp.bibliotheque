@@ -18,6 +18,10 @@
         <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
     <?php } ?>
 
+    <?php if (!empty($succes)) { ?>
+        <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
+    <?php } ?>
+
     <?php if (count($utilisateurs) > 0) { ?>
 
         <!-- Tableau des utilisateurs -->
