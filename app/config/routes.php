@@ -16,6 +16,7 @@
  */
 
 use App\Controller\AdherentController;
+use App\Controller\UtilisateurController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
