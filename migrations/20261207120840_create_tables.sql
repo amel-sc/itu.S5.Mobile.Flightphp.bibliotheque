@@ -93,11 +93,13 @@ CREATE TABLE IF NOT EXISTS pret (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL,
     id_utilisateur INTEGER NOT NULL,
+    id_bibliothecaire INTEGER,
     date_pret TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_retour_prevue TEXT NOT NULL,
     id_statut INTEGER NOT NULL,
     FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE RESTRICT,
+    FOREIGN KEY (id_bibliothecaire) REFERENCES utilisateur(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_statut) REFERENCES statut_pret(id) ON DELETE RESTRICT
 );
 
@@ -227,5 +229,5 @@ FROM
     pret p
     INNER JOIN livre l ON l.id = p.id_livre
     INNER JOIN utilisateur u ON u.id = p.id_utilisateur
-    INNER JOIN utilisateur b ON b.id = p.id_bibliothecaire
+    LEFT JOIN utilisateur b ON b.id = p.id_bibliothecaire
     INNER JOIN statut_pret sp ON sp.id = p.id_statut;

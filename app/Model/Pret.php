@@ -33,17 +33,18 @@ class Pret
 
         if ($recherche !== '') {
             $sql .= " AND (
-            titre_livre LIKE :recherche
-            OR nom_adherent LIKE :recherche
-            OR prenom_adherent LIKE :recherche
-        )";
+                titre_livre LIKE :recherche
+                OR nom_adherent LIKE :recherche
+                OR prenom_adherent LIKE :recherche
+            )";
+
             $params[':recherche'] = '%' . $recherche . '%';
         }
 
         if ($statut !== '') {
             if ($statut === 'en retard') {
                 $sql .= " AND LOWER(statut) IN ('en cours', 'en_cours')
-                      AND date_retour_prevue < DATE('now')";
+                    AND date_retour_prevue < DATE('now')";
             } else {
                 $sql .= " AND LOWER(statut) = LOWER(:statut)";
                 $params[':statut'] = $statut;
@@ -60,12 +61,20 @@ class Pret
             $params[':dateFin'] = $dateFin . ' 23:59:59';
         }
 
-        $colonnesAutorisees = ['date_pret', 'date_retour_prevue', 'titre_livre', 'nom_adherent', 'statut'];
+        $colonnesAutorisees = [
+            'date_pret',
+            'date_retour_prevue',
+            'titre_livre',
+            'nom_adherent',
+            'statut'
+        ];
+
         if (!in_array($tri, $colonnesAutorisees, true)) {
             $tri = 'date_pret';
         }
 
         $ordre = strtoupper($ordre);
+
         if ($ordre !== 'ASC' && $ordre !== 'DESC') {
             $ordre = 'DESC';
         }
@@ -100,17 +109,18 @@ class Pret
 
         if ($recherche !== '') {
             $sql .= " AND (
-            titre_livre LIKE :recherche
-            OR nom_adherent LIKE :recherche
-            OR prenom_adherent LIKE :recherche
-        )";
+                titre_livre LIKE :recherche
+                OR nom_adherent LIKE :recherche
+                OR prenom_adherent LIKE :recherche
+            )";
+
             $params[':recherche'] = '%' . $recherche . '%';
         }
 
         if ($statut !== '') {
             if ($statut === 'en retard') {
                 $sql .= " AND LOWER(statut) IN ('en cours', 'en_cours')
-                      AND date_retour_prevue < DATE('now')";
+                    AND date_retour_prevue < DATE('now')";
             } else {
                 $sql .= " AND LOWER(statut) = LOWER(:statut)";
                 $params[':statut'] = $statut;
@@ -132,6 +142,7 @@ class Pret
 
         return (int) $stmt->fetchColumn();
     }
+
     public function trouver(int $id): ?array
     {
         $sql = "SELECT *
@@ -149,8 +160,16 @@ class Pret
 
         return $pret;
     }
-    public function creer(int $idLivre, int $idUtilisateur): array
-    {
+
+    /**
+     * Enregistrer un prêt effectué par un bibliothécaire
+     * au nom d'un adhérent.
+     */
+    public function creer(
+        int $idLivre,
+        int $idUtilisateur,
+        int $idBibliothecaire
+    ): array {
         try {
             $this->db->beginTransaction();
 
@@ -167,6 +186,7 @@ class Pret
 
             if ($livre === false) {
                 $this->db->rollBack();
+
                 return [
                     'succes' => false,
                     'message' => 'Livre introuvable.'
@@ -187,6 +207,7 @@ class Pret
 
             if ($empruntes >= (int) $livre['nombre_exemplaires']) {
                 $this->db->rollBack();
+
                 return [
                     'succes' => false,
                     'message' => 'Aucun exemplaire disponible.'
@@ -201,19 +222,22 @@ class Pret
                 AND LOWER(s.nom) IN ('en cours', 'en_cours')";
 
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([':id_utilisateur' => $idUtilisateur]);
+            $stmt->execute([
+                ':id_utilisateur' => $idUtilisateur
+            ]);
 
             $nombrePrets = (int) $stmt->fetchColumn();
 
             if ($nombrePrets >= 3) {
                 $this->db->rollBack();
+
                 return [
                     'succes' => false,
-                    'message' => 'Vous avez déjà atteint la limite de 3 prêts.'
+                    'message' => 'Cet adhérent a déjà atteint la limite de 3 prêts.'
                 ];
             }
 
-            // 4. Récupérer le statut en cours
+            // 4. Récupérer le statut initial
             $sql = "SELECT id
                 FROM statut_pret
                 WHERE LOWER(nom) IN ('en cours', 'en_cours')
@@ -224,30 +248,35 @@ class Pret
 
             if ($idStatut === false) {
                 $this->db->rollBack();
+
                 return [
                     'succes' => false,
                     'message' => 'Statut en cours introuvable.'
                 ];
             }
 
-            // 5. Créer le prêt
+            // 5. Enregistrer le prêt avec le bibliothécaire
             $sql = "INSERT INTO pret (
                     id_livre,
                     id_utilisateur,
+                    id_bibliothecaire,
                     date_retour_prevue,
                     id_statut
                 )
                 VALUES (
                     :id_livre,
                     :id_utilisateur,
+                    :id_bibliothecaire,
                     DATE('now', '+14 days'),
                     :id_statut
                 )";
 
             $stmt = $this->db->prepare($sql);
+
             $stmt->execute([
                 ':id_livre' => $idLivre,
                 ':id_utilisateur' => $idUtilisateur,
+                ':id_bibliothecaire' => $idBibliothecaire,
                 ':id_statut' => $idStatut
             ]);
 
@@ -255,7 +284,7 @@ class Pret
 
             return [
                 'succes' => true,
-                'message' => 'Livre emprunté avec succès.'
+                'message' => 'Prêt enregistré avec succès.'
             ];
 
         } catch (\Throwable $e) {
@@ -266,21 +295,27 @@ class Pret
 
             return [
                 'succes' => false,
-                'message' => 'Une erreur est survenue lors de la création du prêt.'
+                'message' => 'Une erreur est survenue lors de l’enregistrement du prêt.'
             ];
         }
     }
+
+    /**
+     * Enregistrer le retour d'un livre.
+     */
     public function retourner(int $id): bool
     {
         $sql = "UPDATE pret
             SET id_statut = (
-                SELECT id FROM statut_pret
+                SELECT id
+                FROM statut_pret
                 WHERE LOWER(nom) = 'rendu'
                 LIMIT 1
             )
             WHERE id = :id
             AND id_statut IN (
-                SELECT id FROM statut_pret
+                SELECT id
+                FROM statut_pret
                 WHERE LOWER(nom) IN ('en cours', 'en_cours')
             )";
 
@@ -288,5 +323,26 @@ class Pret
         $stmt->execute([':id' => $id]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    public function aDejaEmprunte(
+        int $idLivre,
+        int $idUtilisateur
+    ): bool {
+        $sql = "SELECT COUNT(*)
+            FROM pret p
+            INNER JOIN statut_pret s ON s.id = p.id_statut
+            WHERE p.id_livre = :id_livre
+            AND p.id_utilisateur = :id_utilisateur
+            AND LOWER(s.nom) IN ('en cours', 'en_cours')";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':id_livre' => $idLivre,
+            ':id_utilisateur' => $idUtilisateur
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 }

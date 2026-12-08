@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Pret;
+use App\Model\Livre;
+use App\Model\Utilisateur;
 use App\Helpers\Pagination;
 use flight\Engine;
 
@@ -12,52 +14,93 @@ class PretController
 {
     private Engine $app;
     private Pret $pret;
+    private Livre $livre;
+    private Utilisateur $utilisateur;
 
-    public function __construct(Engine $app, Pret $pret)
-    {
+    public function __construct(
+        Engine $app,
+        Pret $pret,
+        Livre $livre,
+        Utilisateur $utilisateur
+    ) {
         $this->app = $app;
         $this->pret = $pret;
+        $this->livre = $livre;
+        $this->utilisateur = $utilisateur;
     }
 
     // Liste des prêts
     public function index(): void
     {
-        $recherche = $this->app->request()->query->recherche ?? '';
+        // Récupération des filtres
+        $recherche = $this->app->request()->query->q ?? '';
         $statut = $this->app->request()->query->statut ?? '';
         $dateDebut = $this->app->request()->query->date_debut ?? '';
         $dateFin = $this->app->request()->query->date_fin ?? '';
 
+        // Tri
+        $tri = $this->app->request()->query->tri ?? 'date_pret';
+        $ordre = $this->app->request()->query->ordre ?? 'DESC';
+
+        // Pagination
         $page = (int) ($this->app->request()->query->page ?? 1);
         $limite = 10;
 
-        $total = $this->pret->compter($recherche, $statut, $dateDebut, $dateFin);
+        // Nombre total de prêts
+        $total = $this->pret->compter(
+            $recherche,
+            $statut,
+            $dateDebut,
+            $dateFin
+        );
 
-        $pagination = new Pagination($total, $page, $limite);
+        $params = [
+            'q' => $recherche,
+            'statut' => $statut,
+            'date_debut' => $dateDebut,
+            'date_fin' => $dateFin,
+            'tri' => $tri,
+            'ordre' => $ordre
+        ];
 
+        $pagination = new Pagination(
+            $total,
+            $limite,
+            $page,
+            $params,
+            '/prets'
+        );
+
+        // Récupération des prêts
         $prets = $this->pret->rechercher(
             $recherche,
             $statut,
             $dateDebut,
             $dateFin,
-            'date_pret',
-            'DESC',
+            $tri,
+            $ordre,
             $limite,
             $pagination->getOffset()
         );
 
+        // Affichage
         $this->app->render('prets/liste', [
             'prets' => $prets,
             'pagination' => $pagination,
             'recherche' => $recherche,
             'statut' => $statut,
             'dateDebut' => $dateDebut,
-            'dateFin' => $dateFin
+            'dateFin' => $dateFin,
+            'tri' => $tri,
+            'ordre' => $ordre
         ]);
     }
 
     // Détail d'un prêt
-    public function show(int $id): void
+    public function show(string $id): void
     {
+        $id = (int) $id;
+
         $pret = $this->pret->trouver($id);
 
         if ($pret === null) {
@@ -73,17 +116,44 @@ class PretController
     // Formulaire de création
     public function create(): void
     {
-        $this->app->render('prets/formulaire');
+        $idLivreSelectionne = (int) ($this->app->request()->query->livre ?? 0);
+
+        // Récupérer uniquement les livres disponibles
+        $livres = $this->livre->rechercher(
+            '',
+            0,
+            true,
+            'titre',
+            'ASC',
+            1000,
+            0
+        );
+
+        // Récupérer les adhérents
+        $adherents = $this->utilisateur->listerAdherents();
+
+        $this->app->render('prets/formulaire', [
+            'livres' => $livres,
+            'adherents' => $adherents,
+            'idLivreSelectionne' => $idLivreSelectionne,
+            'cspNonce' => (string) $this->app->get('csp_nonce')
+        ]);
     }
 
     // Enregistrement d'un prêt
     public function store(): void
     {
-        $idLivre = (int) $this->app->request()->data->id_livre;
-        $idUtilisateur = (int) $this->app->request()->data->id_utilisateur;
+        $donnees = $this->app->request()->data->getData();
+        $idLivre = (int) ($donnees['id_livre'] ?? 0);
+        $idUtilisateur = (int) ($donnees['id_utilisateur'] ?? 0);
 
-        // À remplacer par l'identifiant réel du bibliothécaire connecté
-        $idBibliothecaire = 1;
+        // Identifiant temporaire du bibliothécaire de test
+        $idBibliothecaire = 2;
+
+        if ($idLivre <= 0 || $idUtilisateur <= 0) {
+            $this->app->halt(400, 'Veuillez sélectionner un adhérent et un livre valides.');
+            return;
+        }
 
         $resultat = $this->pret->creer(
             $idLivre,
@@ -98,10 +168,17 @@ class PretController
 
         $this->app->redirect('/prets');
     }
-
     // Enregistrer le retour d'un livre
-    public function retourner(int $id): void
+    public function retourner(string $id): void
     {
+        $id = (int) $id;
+
+        $donnees = $this->app->request()->data->getData();
+        if (($donnees['confirmer_retour'] ?? '') !== '1') {
+            $this->app->halt(400, 'Veuillez confirmer la réception du livre.');
+            return;
+        }
+
         $resultat = $this->pret->retourner($id);
 
         if (!$resultat) {

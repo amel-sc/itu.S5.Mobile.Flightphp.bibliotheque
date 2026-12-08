@@ -38,9 +38,19 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 
         <?php if ($peutPreter && $livre['exemplaires_disponibles'] > 0) { ?>
 
-            <a href="/gestion/prets/nouveau?livre=<?= $livre['id'] ?>" class="btn btn-success">
-                Prêter
-            </a>
+            <?php if ($aDejaEmprunte) { ?>
+
+                <button type="button" class="btn btn-secondary" disabled>
+                    Déjà emprunté
+                </button>
+
+            <?php } else { ?>
+
+                <a href="/prets/nouveau?livre=<?= (int) $livre['id'] ?>" class="btn btn-success">
+                    Emprunter
+                </a>
+
+            <?php } ?>
 
         <?php } ?>
 

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Utils\Config;
 use App\Controller\HomeController;
 use flight\Engine;
 use PHPUnit\Framework\TestCase;
 
 class HomeControllerTest extends TestCase
 {
-    public function testIndexRendersWelcomeViaEngine(): void
+    public function testIndexRendersHomePageViaEngine(): void
     {
         // render() is a mapped Engine method (via __call), not a real method
         $app = $this->getMockBuilder(Engine::class)
@@ -22,22 +21,14 @@ class HomeControllerTest extends TestCase
         $app->expects($this->once())
             ->method('render')
             ->with(
-                'welcome',
+                'home/index',
                 $this->callback(static function (array $data): bool {
-                    return isset($data['message'], $data['env'], $data['debug'])
-                        && $data['env'] === 'testing'
-                        && $data['debug'] === true;
+                    return ($data['titre'] ?? null) === 'Accueil - Bibliothèque'
+                        && ($data['role'] ?? null) === 'visiteur';
                 })
             );
 
-        $config = new Config([
-            'app' => [
-                'env' => 'testing',
-                'debug' => true,
-            ],
-        ]);
-
-        $controller = new HomeController($app, $config);
+        $controller = new HomeController($app);
         $controller->index();
     }
 }

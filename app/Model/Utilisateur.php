@@ -1,10 +1,11 @@
-<?php 
+<?php
 
 namespace App\Model;
 
 use PDO;
 
-class Utilisateur {
+class Utilisateur
+{
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -13,7 +14,8 @@ class Utilisateur {
     }
 
     // function to verify if utilisateur email exist
-    function findByEmail($email) {
+    function findByEmail($email)
+    {
         $sql = "SELECT * FROM utilisateur WHERE email = ?";
         $stmt = $this->db->prepare($sql);
 
@@ -23,6 +25,19 @@ class Utilisateur {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $user; // false si aucun résultat
+    }
+    // Récupérer la liste des adhérents
+    public function listerAdherents(): array
+    {
+        $sql = "SELECT u.id, u.nom, u.prenom, u.email
+        FROM utilisateur u
+        INNER JOIN role r ON r.id = u.id_role
+        WHERE LOWER(r.nom) = 'adherent'
+        ORDER BY u.nom ASC, u.prenom ASC";
+
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 ?>

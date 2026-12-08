@@ -9,6 +9,7 @@ use flight\Engine;
 use App\Model\Auteur;
 use App\Helpers\Validator;
 use App\Utils\FlashData;
+use App\Model\Pret;
 
 class LivreController
 {
@@ -16,17 +17,20 @@ class LivreController
     private Livre $livre;
     private Genre $genre;
     private Auteur $auteur;
+    private Pret $pret;
 
     public function __construct(
         Engine $app,
         Livre $livre,
         Genre $genre,
-        Auteur $auteur
+        Auteur $auteur,
+        Pret $pret
     ) {
         $this->app = $app;
         $this->livre = $livre;
         $this->genre = $genre;
         $this->auteur = $auteur;
+        $this->pret = $pret;
     }
 
     // Afficher la liste des livres
@@ -85,6 +89,8 @@ class LivreController
     // Afficher les détails d'un livre
     public function show(string $id): void
     {
+        $id = (int) $id;
+
         $livre = $this->livre->trouver($id);
 
         if ($livre === null) {
@@ -92,12 +98,18 @@ class LivreController
             return;
         }
 
+        // Identifiant temporaire de l'utilisateur
+        $idUtilisateur = 1;
+
+        $aDejaEmprunte = $this->pret->aDejaEmprunte($id, $idUtilisateur);
+
         $historiquePrets = $this->livre->historiquePrets($id);
 
         $this->app->render('livres/detail', [
             'titre' => $livre['titre'],
             'role' => 'admin',
             'livre' => $livre,
+            'aDejaEmprunte' => $aDejaEmprunte,
             'historiquePrets' => $historiquePrets
         ]);
     }
