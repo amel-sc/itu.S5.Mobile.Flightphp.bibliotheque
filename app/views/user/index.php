@@ -58,9 +58,14 @@
                                 <?php } ?>
                             </td>
                             <td>
-                                <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
-                                    Détails
-                                </a>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
+                                        Détails
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-outline-danger">
+                                        Supprimer
+                                    </a>
+                                </div>
                             </td>
 
                         </tr>
