@@ -13,6 +13,17 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to delete user (update deleted_at to date)
+    function deleteById($id) {
+        $sql = "DELETE FROM utilisateur WHERE id = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount();
+    }
+
     // function to findAll with detail
     function findAllDetail() {
         $sql = "
