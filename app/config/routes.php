@@ -15,6 +15,8 @@
  * @var \Dice\Dice $container (défini dans services.php)
  */
 
+use App\Controller\api\FormationApiController;
+use App\Controller\UtilisateurController;
 use App\Controller\AdherentController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
@@ -75,6 +77,12 @@ $router->group('', function (Router $router) use ($app) {
     $router->group('', function (Router $router) {
         $router->get('/home', [HomeController::class, 'index']);
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+        // utilisateur
+        $router->group('/profil', function (Router $router) { 
+            $router->get('', [UtilisateurController::class, 'index']);
+            $router->get('/form', [UtilisateurController::class, 'form']);
+        });
+    }, [AuthMiddleware::class]);
 
         // Liste et détail : un adhérent ne voit que ses propres prêts
         $router->get('/prets', [PretController::class, 'index']);

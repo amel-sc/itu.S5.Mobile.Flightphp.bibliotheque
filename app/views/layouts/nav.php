@@ -1,9 +1,8 @@
 <?php
-
-
-$role = $role ?? 'visiteur';
-$utilisateurConnecte = $utilisateurConnecte ?? null;
-$cheminActuel = $cheminActuel ?? '/';
+$role = 'visiteur';
+if (isset($_SESSION['role_user'])) {
+    $role = $_SESSION['role_user'];
+}
 
 $menuGestion = [
     ['Accueil', '/home', 'accueil'],
