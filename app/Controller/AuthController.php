@@ -159,8 +159,11 @@ class AuthController
             return;
         }
 
-        // save user id in sessino
+        // save user id in session
         $_SESSION['id_user'] = $user['id'];
+        // find role by id
+        $role = $this->role->findById($user['id_role']);
+        $_SESSION['role_user'] = $role['nom'];
 
         $this->app->redirect('/home');
     }
