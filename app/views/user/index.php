@@ -8,7 +8,7 @@
         <h1>Liste des utilisateurs</h1>
 
         <?php if (in_array($role, ['admin'], true)) { ?>
-            <a href="#" class="btn btn-success">
+            <a href="/user/form" class="btn btn-success">
                 Ajouter un utilisateur
             </a>
         <?php } ?>

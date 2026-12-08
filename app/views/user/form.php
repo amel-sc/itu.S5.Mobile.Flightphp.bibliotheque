@@ -3,7 +3,12 @@
 <?php $e = fn ($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8'); ?>
 
 <div class="container-fluid">
-    <h1 class="mb-4">Créer un utilisateur</h1>
+    <div class="d-flex align-items-center justify-content-start gap-3 mb-4">
+        <a href="/user" class="btn btn-secondary">
+            Retour
+        </a>
+        <h1>Créer un utilisateur</h1>
+    </div>
 
     <?php if (!empty($erreur)) { ?>
         <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
