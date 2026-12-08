@@ -8,6 +8,7 @@ use App\Model\Pret;
 use App\Model\Livre;
 use App\Model\Utilisateur;
 use App\Helpers\Pagination;
+use App\Utils\Auth;
 use flight\Engine;
 
 class PretController
@@ -16,17 +17,20 @@ class PretController
     private Pret $pret;
     private Livre $livre;
     private Utilisateur $utilisateur;
+    private Auth $auth;
 
     public function __construct(
         Engine $app,
         Pret $pret,
         Livre $livre,
-        Utilisateur $utilisateur
+        Utilisateur $utilisateur,
+        Auth $auth
     ) {
         $this->app = $app;
         $this->pret = $pret;
         $this->livre = $livre;
         $this->utilisateur = $utilisateur;
+        $this->auth = $auth;
     }
 
     // Liste des prêts
@@ -46,12 +50,16 @@ class PretController
         $page = (int) ($this->app->request()->query->page ?? 1);
         $limite = 10;
 
+        // Un adhérent ne voit que ses prêts ; la gestion voit tout (0 = pas de filtre)
+        $idAdherent = $this->auth->peutGerer() ? 0 : $this->auth->id();
+
         // Nombre total de prêts
         $total = $this->pret->compter(
             $recherche,
             $statut,
             $dateDebut,
-            $dateFin
+            $dateFin,
+            $idAdherent
         );
 
         $params = [
@@ -80,13 +88,15 @@ class PretController
             $tri,
             $ordre,
             $limite,
-            $pagination->getOffset()
+            $pagination->getOffset(),
+            $idAdherent
         );
 
         // Affichage
         $this->app->render('prets/liste', [
             'prets' => $prets,
-            'suggestions' => $this->pret->suggestionsRecherche(),
+            'titre' => $idAdherent > 0 ? 'Mes prêts' : 'Liste des prêts',
+            'suggestions' => $this->pret->suggestionsRecherche($idAdherent),
             'pagination' => $pagination,
             'recherche' => $recherche,
             'statut' => $statut,
@@ -104,12 +114,17 @@ class PretController
 
         $pret = $this->pret->trouver($id);
 
-        if ($pret === null) {
+        // Un adhérent ne peut consulter que ses propres prêts
+        if (
+            $pret === null
+            || (!$this->auth->peutGerer() && (int) $pret['id_utilisateur'] !== $this->auth->id())
+        ) {
             $this->app->notFound();
             return;
         }
 
         $this->app->render('prets/detail', [
+            'titre' => 'Détails du prêt',
             'pret' => $pret
         ]);
     }
@@ -136,8 +151,8 @@ class PretController
         $this->app->render('prets/formulaire', [
             'livres' => $livres,
             'adherents' => $adherents,
+            'titre' => 'Nouveau prêt',
             'idLivreSelectionne' => $idLivreSelectionne,
-            'cspNonce' => (string) $this->app->get('csp_nonce')
         ]);
     }
 
@@ -148,8 +163,8 @@ class PretController
         $idLivre = (int) ($donnees['id_livre'] ?? 0);
         $idUtilisateur = (int) ($donnees['id_utilisateur'] ?? 0);
 
-        // Identifiant temporaire du bibliothécaire de test
-        $idBibliothecaire = 2;
+        // Le bibliothécaire (ou l'admin) connecté qui enregistre le prêt
+        $idBibliothecaire = $this->auth->id();
 
         if ($idLivre <= 0 || $idUtilisateur <= 0) {
             $this->app->halt(400, 'Veuillez sélectionner un adhérent et un livre valides.');

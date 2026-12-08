@@ -27,6 +27,27 @@ class Utilisateur
         return $user; // false si aucun résultat
     }
 
+    /**
+     * Utilisateur actif (non supprimé) avec le nom de son rôle.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function trouverAvecRole(int $id): ?array
+    {
+        $sql = "SELECT u.id, u.nom, u.prenom, u.email, u.id_role, r.nom AS role
+            FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role
+            WHERE u.id = :id
+            AND u.deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($utilisateur) ? $utilisateur : null;
+    }
+
     // function to create user
     function new($data)
     {

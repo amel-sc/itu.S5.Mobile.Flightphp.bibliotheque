@@ -1,8 +1,8 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
 <?php
+// Gestion (modifier, supprimer, prêter, historique) : bibliothécaire et admin
 $peutGerer = in_array($role, ['admin', 'bibliothecaire'], true);
-$peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 ?>
 
 <div class="container-fluid">
@@ -35,21 +35,17 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 
         <?php } ?>
 
-        <?php if ($peutPreter && $livre['exemplaires_disponibles'] > 0) { ?>
+        <?php if ($peutGerer && $livre['exemplaires_disponibles'] > 0) { ?>
 
-            <?php if ($aDejaEmprunte) { ?>
+            <a href="/prets/nouveau?livre=<?= (int) $livre['id'] ?>" class="btn btn-success">
+                Enregistrer un prêt
+            </a>
 
-                <button type="button" class="btn btn-secondary" disabled>
-                    Déjà emprunté
-                </button>
+        <?php } ?>
 
-            <?php } else { ?>
+        <?php if ($aDejaEmprunte) { ?>
 
-                <a href="/prets/nouveau?livre=<?= (int) $livre['id'] ?>" class="btn btn-success">
-                    Emprunter
-                </a>
-
-            <?php } ?>
+            <span class="badge text-bg-info align-self-center">Vous empruntez déjà ce livre</span>
 
         <?php } ?>
 
@@ -122,8 +118,8 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 
     </div>
 
-    <!-- Historique des prêts : réservé aux utilisateurs connectés -->
-    <?php if ($role !== 'visiteur') { ?>
+    <!-- Historique des prêts (noms des adhérents) : réservé à la gestion -->
+    <?php if ($peutGerer) { ?>
 
         <div class="card mb-4">
 

@@ -23,8 +23,10 @@ class HomeControllerTest extends TestCase
             ->with(
                 'home/index',
                 $this->callback(static function (array $data): bool {
+                    // Le rôle n'est plus passé par le contrôleur :
+                    // ContexteVueMiddleware le partage avec toutes les vues
                     return ($data['titre'] ?? null) === 'Accueil - Bibliothèque'
-                        && ($data['role'] ?? null) === 'visiteur';
+                        && !array_key_exists('role', $data);
                 })
             );
 

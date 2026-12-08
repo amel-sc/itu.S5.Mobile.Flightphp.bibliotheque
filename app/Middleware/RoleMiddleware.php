@@ -1,47 +1,39 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middleware;
 
-use flight\Engine;
-use App\Model\Utilisateur;
-use App\Model\Role;
-
-abstract class RoleMiddleware
+/**
+ * Base des middlewares de rôle : connexion obligatoire, puis rôle autorisé.
+ * - visiteur      -> redirection vers /connexion (hérité de AuthMiddleware)
+ * - mauvais rôle  -> page 403
+ *
+ * Les sous-classes ne définissent que $rolesAutorises.
+ */
+abstract class RoleMiddleware extends AuthMiddleware
 {
-    private Engine $app;
-    private Utilisateur $utilisateur;
-    private Role $role;
+    /** @var list<string> */
     protected array $rolesAutorises = [];
 
-    public function __construct(
-        Engine $app, 
-        Utilisateur $utilisateur,
-        Role $role
-    )
-    {
-        $this->app = $app;
-        $this->utilisateur = $utilisateur;
-        $this->role = $role;
-    }
-
+    /**
+     * @param array<string, mixed> $params
+     */
     public function before(array $params): void
     {
-        // find utilisateur by id
-        $user = $this->utilisateur->findById($_SESSION['id_user']);
-
-        $role = $this->role->findById($user['id_role']);
-
-        $roleUtilisateur = $role['nom'];
-
-        if (!in_array($roleUtilisateur, $this->rolesAutorises, true)) {
-            $this->app->response()->status(403);
-
-            $this->app->render('erreurs/403', [
-                'titre' => 'Accès interdit',
-                'nonce' => $this->app->get('csp_nonce')
-            ]);
-
-            exit;
+        if (!$this->auth->estConnecte()) {
+            parent::before($params);
+            return;
         }
+
+        if ($this->auth->aUnRole($this->rolesAutorises)) {
+            return;
+        }
+
+        $page = $this->app->view()->fetch('erreurs/403', [
+            'titre' => 'Accès interdit',
+        ]);
+
+        $this->app->halt(403, $page);
     }
 }

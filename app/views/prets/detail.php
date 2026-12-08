@@ -1,6 +1,15 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
-<?php $statutNormalise = strtolower(str_replace('_', ' ', (string) $pret['statut'])); ?>
+<?php
+$statutNormalise = strtolower(str_replace('_', ' ', (string) $pret['statut']));
+
+// Prêt en cours dont la date de retour est dépassée
+if ($statutNormalise === 'en cours' && (string) $pret['date_retour_prevue'] < date('Y-m-d')) {
+    $statutNormalise = 'en retard';
+}
+
+$estGestion = in_array($role ?? 'visiteur', ['admin', 'bibliothecaire'], true);
+?>
 
 <div class="container-fluid">
 
@@ -73,7 +82,7 @@
                 </span>
             </p>
 
-            <?php if ($statutNormalise === 'en cours' || $statutNormalise === 'en retard') { ?>
+            <?php if ($estGestion && ($statutNormalise === 'en cours' || $statutNormalise === 'en retard')) { ?>
 
                 <form method="POST" action="/prets/<?= $pret['id'] ?>/retour">
                     <div class="form-check mb-3">

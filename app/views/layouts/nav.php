@@ -1,62 +1,110 @@
 <?php
 
-$role = $role ?? 'visiteur';
 
-$pageActuelle = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$role = $role ?? 'visiteur';
+$utilisateurConnecte = $utilisateurConnecte ?? null;
+$cheminActuel = $cheminActuel ?? '/';
+
+$menuGestion = [
+    ['Accueil', '/home', 'accueil'],
+    ['Tableau de bord', '/gestion/tableau-de-bord', 'graphique'],
+    ['Catalogue', '/livres', 'livre'],
+    ['Prêts', '/prets', 'pret'],
+    ['Nouveau prêt', '/prets/nouveau', 'ajouter'],
+    ['Adhérents', '/adherent', 'utilisateurs'],
+];
 
 $menus = [
     'visiteur' => [
-        'Accueil' => '/home',
-        'Catalogue' => '/catalogue',
-        'Connexion' => '/connexion'
+        ['Catalogue', '/livres', 'livre'],
+        ['Connexion', '/connexion', 'connexion'],
+        ['Inscription', '/inscription', 'inscription'],
     ],
-
     'adherent' => [
-        'Accueil' => '/home',
-        'Catalogue' => '/catalogue',
-        'Adhérents' => '/adherents',
-        'Prêts' => '/prets',
-        'Profil' => '/profil'
+        ['Accueil', '/home', 'accueil'],
+        ['Catalogue', '/livres', 'livre'],
+        ['Mes prêts', '/prets', 'pret'],
     ],
-
-    'bibliothecaire' => [
-        'Accueil' => '/home',
-        'Catalogue' => '/catalogue',
-        'Adhérents' => '/adherents',
-        'Prêts' => '/prets',
-        'Tableau de bord' => '/dashboard'
-    ],
-
-    'admin' => [
-        'Accueil' => '/home',
-        'Catalogue' => '/catalogue',
-        'Adhérents' => '/adherents',
-        'Prêts' => '/prets',
-        'Tableau de bord' => '/dashboard',
-        'Comptes' => '/comptes'
-    ]
+    'bibliothecaire' => $menuGestion,
+    'admin' => $menuGestion,
 ];
 
-$liens = $menus[$role] ?? $menus['visiteur'];
+$libellesRoles = [
+    'admin' => 'Administrateur',
+    'bibliothecaire' => 'Bibliothécaire',
+    'adherent' => 'Adhérent',
+    'visiteur' => 'Visiteur',
+];
+
+$liens = $menus[$role] ?? $menus['adherent'];
+
+// Lien actif : celui dont l'URL est le plus long préfixe du chemin courant
+// (/prets/12 -> "Prêts", /prets/nouveau -> "Nouveau prêt")
+$lienActif = '';
+foreach ($liens as $lien) {
+    $url = $lien[1];
+    if (
+        ($cheminActuel === $url || strpos($cheminActuel, $url . '/') === 0)
+        && strlen($url) > strlen($lienActif)
+    ) {
+        $lienActif = $url;
+    }
+}
 ?>
 
-<div class="d-flex">
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="menuPrincipal"
+    aria-label="Menu principal">
 
-    <aside class="sidebar bg-dark text-white p-3">
+    <div class="offcanvas-body">
 
-        <h4 class="text-center mb-4">Bibliothèque</h4>
+        <div class="d-flex align-items-center justify-content-between">
+            <a href="<?= $utilisateurConnecte ? '/home' : '/livres' ?>" class="app-marque">
+                <span class="app-marque-logo"><?= icone('livre') ?></span>
+                Bibliothèque
+            </a>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
+                data-bs-target="#menuPrincipal" aria-label="Fermer le menu"></button>
+        </div>
 
-        <ul class="nav nav-pills flex-column gap-2">
+        <p class="app-menu-titre">Navigation</p>
 
-            <?php foreach ($liens as $nom => $url) { ?>
-                <li class="nav-item">
-                    <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-                        class="nav-link text-white <?= $pageActuelle === $url ? 'active' : '' ?>">
-                        <?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>
+        <ul class="app-menu">
+            <?php foreach ($liens as $lien) { ?>
+                <li>
+                    <a href="<?= htmlspecialchars($lien[1], ENT_QUOTES, 'UTF-8') ?>"
+                        class="<?= $lien[1] === $lienActif ? 'active' : '' ?>"
+                        <?= $lien[1] === $lienActif ? 'aria-current="page"' : '' ?>>
+                        <?= icone($lien[2]) ?>
+                        <?= htmlspecialchars($lien[0], ENT_QUOTES, 'UTF-8') ?>
                     </a>
                 </li>
             <?php } ?>
-
         </ul>
 
-    </aside>
+        <?php if ($utilisateurConnecte !== null) { ?>
+            <?php
+            $prenom = (string) $utilisateurConnecte['prenom'];
+            $nom = (string) $utilisateurConnecte['nom'];
+            $initiales = mb_strtoupper(mb_substr($prenom, 0, 1) . mb_substr($nom, 0, 1));
+            ?>
+            <div class="app-utilisateur">
+                <span class="app-avatar"><?= htmlspecialchars($initiales, ENT_QUOTES, 'UTF-8') ?></span>
+                <div class="text-truncate">
+                    <div class="app-utilisateur-nom text-truncate">
+                        <?= htmlspecialchars($prenom . ' ' . $nom, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                    <div class="app-utilisateur-role">
+                        <?= htmlspecialchars($libellesRoles[$role] ?? $role, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                </div>
+                <form method="POST" action="/deconnexion">
+                    <button type="submit" class="btn-deconnexion" title="Se déconnecter" aria-label="Se déconnecter">
+                        <?= icone('deconnexion') ?>
+                    </button>
+                </form>
+            </div>
+        <?php } ?>
+
+    </div>
+
+</aside>

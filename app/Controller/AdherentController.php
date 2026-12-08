@@ -27,7 +27,7 @@ class AdherentController
     public function index(): void
     {
         $this->app->render('adherent/index', [
-            'nonce' => $this->app->get('csp_nonce')
+            'titre' => 'Adhérents',
         ]);
     }
     public function destroy(string $id): void
@@ -46,6 +46,6 @@ class AdherentController
             return;
         }
 
-        $this->app->redirect('/adherents');
+        $this->app->redirect('/adherent');
     }
 }

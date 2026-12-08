@@ -1,90 +1,59 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
-<section class="text-center py-5">
+<?php
+$utilisateurConnecte = $utilisateurConnecte ?? null;
+$role = $role ?? 'visiteur';
+$prenom = $utilisateurConnecte !== null ? (string) $utilisateurConnecte['prenom'] : '';
+$estGestion = in_array($role, ['bibliothecaire', 'admin'], true);
 
-    <h1 class="display-4 fw-bold">
-        Bienvenue dans notre bibliothèque
-    </h1>
+// Raccourcis selon le rôle : [titre, description, lien, icône]
+$raccourcis = [
+    ['Catalogue', 'Explorez les livres et leur disponibilité.', '/livres', 'livre'],
+];
 
-    <p class="lead mt-3">
-        Découvrez notre collection de livres et trouvez votre prochaine lecture.
+if ($estGestion) {
+    $raccourcis[] = ['Tableau de bord', 'Prêts en cours, retards et activité du mois.', '/gestion/tableau-de-bord', 'graphique'];
+    $raccourcis[] = ['Enregistrer un prêt', 'Prêter un livre disponible à un adhérent.', '/prets/nouveau', 'ajouter'];
+    $raccourcis[] = ['Gérer les prêts', 'Suivre les emprunts et valider les retours.', '/prets', 'pret'];
+    $raccourcis[] = ['Ajouter un livre', 'Enrichir le catalogue de la bibliothèque.', '/gestion/livres/nouveau', 'livre'];
+    $raccourcis[] = ['Adhérents', 'Consulter les comptes adhérents.', '/adherent', 'utilisateurs'];
+} else {
+    $raccourcis[] = ['Mes prêts', 'Vos emprunts et leurs dates de retour.', '/prets', 'pret'];
+}
+?>
+
+<section class="hero mb-4">
+    <p class="mb-1 text-uppercase small fw-semibold">Bibliothèque</p>
+    <h1 class="mb-2">Bonjour <?= htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8') ?> !</h1>
+    <p class="mb-4">
+        <?= $estGestion
+            ? 'Retrouvez ici les raccourcis de gestion de la bibliothèque.'
+            : 'Trouvez votre prochaine lecture et suivez vos emprunts.' ?>
     </p>
 
-    <a href="/catalogue" class="btn btn-primary btn-lg mt-3">
-        Découvrir le catalogue
-    </a>
-
-</section>
-
-<section class="card shadow-sm p-4 mb-4">
-
-    <h2 class="h4 mb-3">Recherche rapide</h2>
-
-    <form action="/catalogue" method="GET">
-
-        <div class="input-group">
-
-            <input type="search" name="recherche" class="form-control" placeholder="Rechercher un livre, un auteur..."
+    <form action="/livres" method="GET" role="search">
+        <div class="input-group input-group-lg">
+            <input type="search" name="q" class="form-control" placeholder="Titre, auteur ou ISBN…"
                 aria-label="Rechercher dans le catalogue">
-
-            <button class="btn btn-primary" type="submit">
-                Rechercher
+            <button class="btn btn-warning btn-icone" type="submit">
+                <?= icone('recherche') ?> Rechercher
             </button>
-
         </div>
-
     </form>
-
 </section>
 
-<section class="row g-4 mb-4">
+<h2 class="h5 fw-bold mb-3">Accès rapide</h2>
 
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm p-3">
-            <h3 class="h5">Catalogue</h3>
-            <p>Explorez les livres disponibles dans notre bibliothèque.</p>
-            <a href="/catalogue" class="btn btn-outline-primary mt-auto">
-                Voir le catalogue
+<section class="row g-3">
+    <?php foreach ($raccourcis as $raccourci) { ?>
+        <div class="col-sm-6 col-xl-4">
+            <a href="<?= htmlspecialchars($raccourci[2], ENT_QUOTES, 'UTF-8') ?>" class="card raccourci">
+                <span class="raccourci-icone"><?= icone($raccourci[3]) ?></span>
+                <h2><?= htmlspecialchars($raccourci[0], ENT_QUOTES, 'UTF-8') ?></h2>
+                <p><?= htmlspecialchars($raccourci[1], ENT_QUOTES, 'UTF-8') ?></p>
             </a>
         </div>
-    </div>
-
-    <?php if ($role === 'adherent') { ?>
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm p-3">
-                <h3 class="h5">Mes prêts</h3>
-                <p>Consultez vos emprunts et leurs dates de retour.</p>
-                <a href="/prets" class="btn btn-outline-primary mt-auto">
-                    Mes prêts
-                </a>
-            </div>
-        </div>
     <?php } ?>
-
-    <?php if ($role === 'bibliothecaire' || $role === 'admin') { ?>
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm p-3">
-                <h3 class="h5">Gestion des prêts</h3>
-                <p>Accédez à la gestion des emprunts de la bibliothèque.</p>
-                <a href="/prets" class="btn btn-outline-primary mt-auto">
-                    Gérer les prêts
-                </a>
-            </div>
-        </div>
-    <?php } ?>
-
-    <?php if ($role === 'admin') { ?>
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm p-3">
-                <h3 class="h5">Comptes</h3>
-                <p>Accédez à la gestion des comptes.</p>
-                <a href="/comptes" class="btn btn-outline-primary mt-auto">
-                    Gérer les comptes
-                </a>
-            </div>
-        </div>
-    <?php } ?>
-
 </section>
 
 <?php require __DIR__ . '/../layouts/html-foot.php'; ?>

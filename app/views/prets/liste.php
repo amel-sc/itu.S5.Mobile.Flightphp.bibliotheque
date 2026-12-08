@@ -27,7 +27,17 @@ function lienTriPrets(string $colonne, string $libelle, string $tri, string $ord
 
 <div class="container-fluid">
 
-    <h1 class="mb-4">Liste des prêts</h1>
+    <?php $estGestion = in_array($role ?? 'visiteur', ['admin', 'bibliothecaire'], true); ?>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1><?= htmlspecialchars($titre ?? 'Liste des prêts', ENT_QUOTES, 'UTF-8') ?></h1>
+
+        <?php if ($estGestion) { ?>
+            <a href="/prets/nouveau" class="btn btn-success btn-icone">
+                <?= icone('ajouter') ?> Nouveau prêt
+            </a>
+        <?php } ?>
+    </div>
 
     <!-- Recherche et filtres -->
     <form method="GET" action="/prets" class="row g-3 mb-4">
@@ -114,6 +124,11 @@ function lienTriPrets(string $colonne, string $libelle, string $tri, string $ord
                                 <?php
                                 // En base le statut est "en_cours" : on normalise en "en cours"
                                 $statutPret = strtolower(str_replace('_', ' ', (string) $pret['statut']));
+
+                                // Prêt en cours dont la date de retour est dépassée
+                                if ($statutPret === 'en cours' && (string) $pret['date_retour_prevue'] < date('Y-m-d')) {
+                                    $statutPret = 'en retard';
+                                }
                                 $badge = 'bg-secondary';
 
                                 if ($statutPret === 'en cours') {

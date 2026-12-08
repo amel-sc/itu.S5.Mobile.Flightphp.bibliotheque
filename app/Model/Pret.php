@@ -23,7 +23,8 @@ class Pret
         string $tri = 'date_pret',
         string $ordre = 'DESC',
         int $limite = 10,
-        int $offset = 0
+        int $offset = 0,
+        int $idAdherent = 0
     ): array {
         $sql = "SELECT *
             FROM v_prets
@@ -60,6 +61,12 @@ class Pret
         if ($dateFin !== '') {
             $sql .= " AND date_pret <= :dateFin";
             $params[':dateFin'] = $dateFin . ' 23:59:59';
+        }
+
+        // Un adhérent ne voit que ses propres prêts
+        if ($idAdherent > 0) {
+            $sql .= " AND id_utilisateur = :idAdherent";
+            $params[':idAdherent'] = $idAdherent;
         }
 
         $colonnesAutorisees = [
@@ -100,7 +107,8 @@ class Pret
         string $recherche = '',
         string $statut = '',
         string $dateDebut = '',
-        string $dateFin = ''
+        string $dateFin = '',
+        int $idAdherent = 0
     ): int {
         $sql = "SELECT COUNT(*)
             FROM v_prets
@@ -139,6 +147,12 @@ class Pret
             $params[':dateFin'] = $dateFin . ' 23:59:59';
         }
 
+        // Un adhérent ne voit que ses propres prêts
+        if ($idAdherent > 0) {
+            $sql .= " AND id_utilisateur = :idAdherent";
+            $params[':idAdherent'] = $idAdherent;
+        }
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
 
@@ -151,23 +165,22 @@ class Pret
      *
      * @return list<string>
      */
-    public function suggestionsRecherche(): array
+    public function suggestionsRecherche(int $idAdherent = 0): array
     {
+        $filtre = $idAdherent > 0 ? ' AND id_utilisateur = :idAdherent' : '';
+
         $sql = "SELECT titre_livre AS libelle
                 FROM v_prets
-                WHERE titre_livre IS NOT NULL
+                WHERE titre_livre IS NOT NULL" . $filtre . "
             UNION
             SELECT prenom_adherent || ' ' || nom_adherent
                 FROM v_prets
                 WHERE prenom_adherent IS NOT NULL
-                AND nom_adherent IS NOT NULL
+                AND nom_adherent IS NOT NULL" . $filtre . "
             ORDER BY libelle";
 
-        $stmt = $this->db->query($sql);
-
-        if ($stmt === false) {
-            return [];
-        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($idAdherent > 0 ? [':idAdherent' => $idAdherent] : []);
 
         return array_values(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
     }
