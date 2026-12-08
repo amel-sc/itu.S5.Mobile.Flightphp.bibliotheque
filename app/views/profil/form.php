@@ -30,7 +30,7 @@
 
         <div class="mb-3">
             <label for="id_langue" class="form-label">Langue</label>
-            <select class="form-select" id="id_langue" name="id_langue" required>
+            <select class="form-control" id="id_langue" name="id_langue" required>
                 <?php foreach ($langues as $langue) { ?>
                     <option value="<?= $e($langue['id']) ?>"
                         <?= (int) $langue['id'] === (int) $utilisateur['id_langue'] ? 'selected' : '' ?>>

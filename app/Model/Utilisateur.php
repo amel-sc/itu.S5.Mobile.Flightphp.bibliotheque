@@ -15,7 +15,7 @@ class Utilisateur {
     // function to find utilisateur by id with detail
     function findByIdDetail($id) {
         $sql = "
-            SELECT *, r.nom AS role, l.nom AS langue FROM utilisateur u 
+            SELECT u.*, r.nom AS role, l.nom AS langue FROM utilisateur u 
             LEFT JOIN role r ON r.id = u.id_role
             LEFT JOIN langue l ON l.id = u.id_langue
             WHERE u.id = ?
