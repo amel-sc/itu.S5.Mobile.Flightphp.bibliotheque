@@ -19,6 +19,7 @@ use App\Middleware\RoleMiddleware;
 use App\Middleware\AdminMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\LivreController;
 
 $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/', function () use ($app) {
@@ -58,5 +59,26 @@ $router->group('', function (Router $router) use ($config, $app) {
         ]);
 
     });
+
+    // =====================================
+    // CATALOGUE DES LIVRES (PUBLIC)
+    // =====================================
+
+    $router->get('/livres', [LivreController::class, 'index']);
+
+    $router->get('/livres/@id:[0-9]+', [LivreController::class, 'show']);
+
+
+    // =====================================
+    // GESTION DES LIVRES
+    // =====================================
+
+    $router->get('/gestion/livres/nouveau', [LivreController::class, 'create']);
+
+    $router->post('/gestion/livres/nouveau', [LivreController::class, 'store']);
+
+    $router->get('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'edit']);
+
+    $router->post('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'update']);
 
 }, [SecurityHeadersMiddleware::class]);
