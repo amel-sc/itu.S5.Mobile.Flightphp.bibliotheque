@@ -75,11 +75,20 @@ $router->group('', function (Router $router) use ($app) {
     $router->group('', function (Router $router) {
         $router->get('/home', [HomeController::class, 'index']);
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+        // utilisateur
+        $router->group('/profil', function (Router $router) { 
+            $router->get('', [UtilisateurController::class, 'index']);
+            $router->get('/form', [UtilisateurController::class, 'form']);
+            $router->post('/form', [UtilisateurController::class, 'formControl']);
+            $router->get('/form/mdp', [UtilisateurController::class, 'formMdp']);
+            $router->post('/form/mdp', [UtilisateurController::class, 'formMdpControl']);
+        });
 
         // Liste et détail : un adhérent ne voit que ses propres prêts
         $router->get('/prets', [PretController::class, 'index']);
         $router->get('/prets/@id:[0-9]+', [PretController::class, 'show']);
     }, [AuthMiddleware::class]);
+
 
     // =====================================
     // GESTION (bibliothécaire + admin)

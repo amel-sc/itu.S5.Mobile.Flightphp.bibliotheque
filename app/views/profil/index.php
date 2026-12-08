@@ -17,12 +17,17 @@ $champs = [
 <div class="container-fluid">
     <div class="d-flex align-items-center justify-content-between">
         <h1 class="mb-4">Profil utilisateur</h1>
-        <a href="/profil/form" type="button" class="theme-primary btn-solid btn-styled">
-            Modifier profil
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/profil/form" type="button" class="theme-primary btn-solid btn-styled">
+                Modifier profil
+            </a>
+            <a href="/profil/form/mdp" type="button" class="theme-primary btn-solid btn-styled">
+                Modifier mot de passe
+            </a>
+        </div>
     </div>
 
-    <div class="card col-12 col-lg-8 col-xl-6">
+    <div class="card col">
         <div class="card-header">
             <h2 class="h5 mb-0"><?= $e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h2>
         </div>

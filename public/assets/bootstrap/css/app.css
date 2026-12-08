@@ -76,6 +76,27 @@ body {
     flex-direction: column;
 }
 
+.sidebar .nav-item form {
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar a.nav-link,
+.sidebar button.nav-link {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 8px 16px;
+    border: 0;
+    font: inherit;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #495057;
+}
+
 .app-main {
     flex: 1;
     padding: 2rem 2.25rem 3rem;
@@ -652,6 +673,9 @@ form.row.g-3.mb-4 {
     }
 }
 
+.app-main form.form-large {
+    max-width: none !important;
+}
 /* Pagination compacte : numéro de page au milieu */
 .pagination .page-actuelle {
     min-width: 9rem;
