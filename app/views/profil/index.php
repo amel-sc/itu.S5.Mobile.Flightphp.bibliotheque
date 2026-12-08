@@ -17,9 +17,14 @@ $champs = [
 <div class="container-fluid">
     <div class="d-flex align-items-center justify-content-between">
         <h1 class="mb-4">Profil utilisateur</h1>
-        <a href="/profil/form" type="button" class="theme-primary btn-solid btn-styled">
-            Modifier profil
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/profil/form" type="button" class="theme-primary btn-solid btn-styled">
+                Modifier profil
+            </a>
+            <a href="/profil/form/mdp" type="button" class="theme-primary btn-solid btn-styled">
+                Modifier mot de passe
+            </a>
+        </div>
     </div>
 
     <div class="card col">
