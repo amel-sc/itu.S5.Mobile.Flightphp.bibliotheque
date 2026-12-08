@@ -1,4 +1,17 @@
-<?php require __DIR__ . '/../layouts/html-head.php' ?>
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
+
+    <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
+    <!-- <link rel="stylesheet" href="/assets/bootstrap/css/app.css"> -->
+</head>
+
+<body>
 
 <div class="container">
     
@@ -31,4 +44,7 @@
 </div>
 
 <script nonce="<?= htmlspecialchars($nonce) ?>" src="/assets/js/password.js"></script>
-<?php require __DIR__ . '/../layouts/html-foot.php' ?>
+<script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

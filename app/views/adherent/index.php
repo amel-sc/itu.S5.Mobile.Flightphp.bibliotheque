@@ -1,7 +1,6 @@
 <?php require __DIR__ . '/../layouts/html-head.php' ?>
-<?php require __DIR__ . '/../layouts/header.php' ?>
 
-<div class="container">
+<div class="container-fluid">
     <h1>Bienvenue à la page des adhérents !</h1>
 </div>
 
