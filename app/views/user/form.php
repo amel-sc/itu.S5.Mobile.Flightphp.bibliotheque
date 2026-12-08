@@ -42,6 +42,18 @@
         </div>
 
         <div class="mb-3">
+            <label for="role" class="form-label">Role</label>
+            <select class="form-select" name="role" id="role" required>
+                <?php foreach ($roles as $role) { ?>
+                    <option value="<?= (int) $role['id'] ?>"
+                        <?= (string) ($old['role'] ?? '') === (string) $role['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars((string) $role['nom'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php } ?>
+            </select>
+        </div>
+
+        <div class="mb-3">
             <label for="langue" class="form-label">Langue</label>
             <select class="form-select" name="langue" id="langue" required>
                 <?php foreach ($langues as $langue) { ?>

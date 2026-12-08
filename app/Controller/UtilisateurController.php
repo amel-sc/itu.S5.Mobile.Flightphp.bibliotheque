@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use App\Model\Langue;
+use App\Model\Role;
 use flight\Engine;
 use PDO;
 
@@ -13,21 +14,97 @@ class UtilisateurController
     private Engine $app;
     private Utilisateur $utilisateur;
     private Langue $langue;
+    private Role $role;
 
     public function __construct(
         Engine $app, 
         Utilisateur $utilisateur,
-        Langue $langue
+        Langue $langue,
+        Role $role
     )
     {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
+        $this->role = $role;
+    }
+
+    // function to control userForm
+    public function userFormControl() {
+        $data = $this->app->request()->data->getData();
+
+        $old = [
+            'email' => (string) ($data['email'] ?? ''),
+            'nom' => (string) ($data['nom'] ?? ''),
+            'prenom' => (string) ($data['prenom'] ?? ''),
+            'langue' => (string) ($data['langue'] ?? ''),
+        ];
+
+        // Champs obligatoires
+        if (
+            trim($old['email']) === ''
+            || trim($old['nom']) === ''
+            || trim($old['prenom']) === ''
+            || $old['langue'] === ''
+            || !isset($data['mdp'])
+        ) {
+            $this->newUserError('Tous les champs sont obligatoires.', $old);
+            return;
+        }
+
+        if (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $this->newUserError('Adresse email invalide.', $old);
+            return;
+        }
+
+        // Email déjà utilisé
+        if ($this->utilisateur->findByEmail($old['email'])) {
+            $this->newUserError('Cet email est déjà associé à un compte.', $old);
+            return;
+        }
+
+        // Langue existante
+        if (!$this->langue->findById($old['langue'])) {
+            $this->newUserError("Une erreur s'est produite lors de l'inscription.", $old);
+            return;
+        }
+
+        // Longueur du mot de passe
+        if (strlen((string) $data['mdp']) < 8) {
+            $this->newUserError('Le mot de passe doit contenir au moins 8 caractères.', $old);
+            return;
+        }
+
+        // Un nouvel inscrit est toujours adhérent (jamais un rôle choisi par le client)
+        $role = $this->role->findByNom(Auth::ROLE_ADHERENT);
+
+        $this->utilisateur->new([
+            'email' => $old['email'],
+            'nom' => $old['nom'],
+            'prenom' => $old['prenom'],
+            'id_langue' => $old['langue'],
+            'id_role' => $role['id'],
+            'mdp' => $data['mdp']
+        ]);
+
+        FlashData::setFlash('succes', 'Utilisateur créé avec succès.');
+
+        $this->app->redirect('/user');
+    }
+
+    // function for redirection on verification error
+    private function newUserError(string $message, array $old): void
+    {
+        FlashData::setFlash('erreur', $message);
+        FlashData::setOldInput($old);
+
+        $this->app->redirect('/user/form');
     }
 
     // function to get user form
     public function userForm() {
         $langues = $this->langue->findAll();
+        $roles = $this->role->findAll();
 
         $this->app->render('user/form', [
             'titre' => 'User - Form',
@@ -35,6 +112,7 @@ class UtilisateurController
             'succes' => FlashData::getFlash('succes'),
             'old' => FlashData::getOldInput(),
             'langues' => $langues,
+            'roles' => $roles,
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }
