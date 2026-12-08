@@ -25,12 +25,31 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to show page of user detail
+    public function userDetail($id) {
+        // find utilisateur by id
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        $this->app->render('user/detail', [
+            'titre' => 'User - Detail',
+            'utilisateur' => $utilisateur,
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
     // function to show page to show list of utilisateur
     public function users() {
         $utilisateurs = $this->utilisateur->findAllDetail();
 
         $this->app->render('user/index', [
             'titre' => 'User - Liste',
+            'erreur' => FlashData::getFlash('erreur'),
             'utilisateurs' => $utilisateurs,
             'nonce' => $this->app->get('csp_nonce')
         ]);
