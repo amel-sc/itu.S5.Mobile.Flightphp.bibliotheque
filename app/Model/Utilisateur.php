@@ -13,6 +13,62 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to reset deleted user
+    function restoreById($id) {
+        $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([null, $id]);
+
+        return $stmt->rowCount();
+    }
+
+    // function to delete user (update deleted_at to date)
+    function deleteById($id) {
+        $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
+
+        $maintenant = date('Y-m-d H:i:s'); // ex. 2026-12-08 14:30:00
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([$maintenant, $id]);
+
+        return $stmt->rowCount();
+    }
+
+    // function to findAll with detail
+    function findAllDetail() {
+        $sql = "
+            SELECT 
+                u.*,
+                r.nom AS role,
+                l.nom AS langue
+            FROM utilisateur u 
+            LEFT JOIN role r ON r.id = u.id_role
+            LEFT JOIN langue l ON l.id = u.id_langue
+        ";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $users; 
+    }
+
+    // function to findAll utilisateur
+    function findAll() {
+        $sql = "SELECT * FROM utilisateur";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $users; 
+    }
+
     // function to update utilisateur pass<ord
     function updateMdp($data) {
         $sql = "

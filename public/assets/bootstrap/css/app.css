@@ -99,9 +99,12 @@ body {
 
 .app-main {
     flex: 1;
-    padding: 2rem 2.25rem 3rem;
-    max-width: 1400px;
+    padding: 2rem 2.5rem 3rem;
+    /* Contenu large mais centré dans l'espace à droite du menu */
+    max-width: 1600px;
     width: 100%;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 @media (max-width: 991.98px) {
@@ -386,8 +389,17 @@ form.row.g-3.mb-4 {
     border: 1px solid var(--app-bordure);
     border-radius: var(--app-rayon);
     box-shadow: var(--app-ombre);
-    padding: 1.5rem;
-    max-width: 760px;
+    padding: 2rem;
+    /* La largeur est donnée par le bloc de page (voir "Pages formulaire") */
+    max-width: none;
+}
+
+/* Pages formulaire : titre + formulaire dans un bloc centré */
+.app-main > .container-fluid:has(> form[method="POST"]),
+.app-main > .container:has(> form[method="POST"]) {
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .card form[method="POST"],

@@ -12,6 +12,18 @@ class Role {
         $this->db = $db;
     }
 
+    // function to find all role
+    function findAll() {
+        $sql = "SELECT * FROM role";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $roles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $roles;
+    }
+
     // function to find role by id
     function findById($id) {
         $sql = "SELECT * FROM role WHERE id = ?";

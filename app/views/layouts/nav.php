@@ -10,9 +10,11 @@ $menuGestion = [
     ['Catalogue', '/livres', 'livre'],
     ['Prêts', '/prets', 'pret'],
     ['Nouveau prêt', '/prets/nouveau', 'ajouter'],
-    ['Adhérents', '/adherent', 'utilisateurs'],
     ['Profil', '/profil', 'utilisateurs']
 ];
+
+$menuAdmin = $menuGestion;
+$menuAdmin[] = ['User', '/user', 'utilisateur'];
 
 $menus = [
     'visiteur' => [
@@ -27,7 +29,7 @@ $menus = [
         ['Profil', '/profil', 'utilisateurs']
     ],
     'bibliothecaire' => $menuGestion,
-    'admin' => $menuGestion,
+    'admin' => $menuAdmin,
 ];
 
 $libellesRoles = [

@@ -16,6 +16,7 @@
  */
 
 use App\Controller\AdherentController;
+use App\Controller\UtilisateurController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
@@ -110,16 +111,21 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/prets/nouveau', [PretController::class, 'store']);
         $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
 
-        // Adhérents
-        $router->get('/adherent', [AdherentController::class, 'index']);
-    }, [GestionMiddleware::class]);
-
+        }, [GestionMiddleware::class]);
+        
     // =====================================
     // ADMIN
     // =====================================
-
+        
     $router->group('', function (Router $router) {
-        $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
+        // user
+        $router->get('/user', [UtilisateurController::class, 'users']);
+        $router->get('/user/@id:[0-9]+', [UtilisateurController::class, 'userDetail']);
+        $router->post('/user/@id:[0-9]+/delete', [UtilisateurController::class, 'userDelete']);
+        $router->post('/user/@id:[0-9]+/restore', [UtilisateurController::class, 'userRestore']);
+        $router->get('/user/form', [UtilisateurController::class, 'userForm']);
+        $router->post('/user/form', [UtilisateurController::class, 'userFormControl']);
+        // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
     }, [AdminMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

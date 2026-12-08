@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use App\Model\Langue;
+use App\Model\Role;
 use flight\Engine;
 use PDO;
 
@@ -13,16 +14,207 @@ class UtilisateurController
     private Engine $app;
     private Utilisateur $utilisateur;
     private Langue $langue;
+    private Role $role;
 
     public function __construct(
         Engine $app, 
         Utilisateur $utilisateur,
-        Langue $langue
+        Langue $langue,
+        Role $role
     )
     {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
+        $this->role = $role;
+    }
+
+    // function to control userForm
+    public function userFormControl() {
+        $data = $this->app->request()->data->getData();
+
+        $old = [
+            'email' => (string) ($data['email'] ?? ''),
+            'nom' => (string) ($data['nom'] ?? ''),
+            'prenom' => (string) ($data['prenom'] ?? ''),
+            'langue' => (string) ($data['langue'] ?? ''),
+            'role' => (string) ($data['role'] ?? ''),
+        ];
+
+        // Champs obligatoires
+        if (
+            trim($old['email']) === ''
+            || trim($old['nom']) === ''
+            || trim($old['prenom']) === ''
+            || $old['langue'] === ''
+            || $old['role'] === ''
+            || !isset($data['mdp'])
+        ) {
+            $this->newUserError('Tous les champs sont obligatoires.', $old);
+            return;
+        }
+
+        if (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $this->newUserError('Adresse email invalide.', $old);
+            return;
+        }
+
+        // Email déjà utilisé
+        if ($this->utilisateur->findByEmail($old['email'])) {
+            $this->newUserError('Cet email est déjà associé à un compte.', $old);
+            return;
+        }
+
+        // Langue existante
+        if (!$this->langue->findById($old['langue'])) {
+            $this->newUserError("Une erreur s'est produite lors de l'inscription.", $old);
+            return;
+        }
+
+        // role existante
+        if (!$this->role->findById($old['role'])) {
+            $this->newUserError("Une erreur s'est produite lors de l'inscription.", $old);
+            return;
+        }
+
+        // Longueur du mot de passe
+        if (strlen((string) $data['mdp']) < 8) {
+            $this->newUserError('Le mot de passe doit contenir au moins 8 caractères.', $old);
+            return;
+        }
+
+        $this->utilisateur->new([
+            'email' => $old['email'],
+            'nom' => $old['nom'],
+            'prenom' => $old['prenom'],
+            'id_langue' => $old['langue'],
+            'id_role' => $old['role'],
+            'mdp' => $data['mdp']
+        ]);
+
+        FlashData::setFlash('succes', 'Utilisateur créé avec succès.');
+
+        $this->app->redirect('/user');
+    }
+
+    // function for redirection on verification error
+    private function newUserError(string $message, array $old): void
+    {
+        FlashData::setFlash('erreur', $message);
+        FlashData::setOldInput($old);
+
+        $this->app->redirect('/user/form');
+    }
+
+    // function to get user form
+    public function userForm() {
+        $langues = $this->langue->findAll();
+        $roles = $this->role->findAll();
+
+        $this->app->render('user/form', [
+            'titre' => 'User - Form',
+            'erreur' => FlashData::getFlash('erreur'),
+            'succes' => FlashData::getFlash('succes'),
+            'old' => FlashData::getOldInput(),
+            'langues' => $langues,
+            'roles' => $roles,
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
+    // function to restore utilisateur by id
+    public function userRestore($id) {
+        // verify if utilisateur is not the one connected
+        if ($id == $_SESSION['id_user']) {
+            FlashData::setFlash("erreur", "Une erreur s'est produite lors de la suppression.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if user exist
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if utilisateur is already restaured
+        if (!$utilisateur['deleted_at']) {
+            FlashData::setFlash("erreur", "Utilisateur déjà restauré.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // restore user
+        $this->utilisateur->restoreById($id);
+
+        FlashData::setFlash("succes", "Utilisateur restaurer avec succès.");
+        $this->app->redirect('/user');
+    }
+
+    // function to delete utilisateur by id
+    public function userDelete($id) {
+        // verify if utilisateur is not the one connected
+        if ($id == $_SESSION['id_user']) {
+            FlashData::setFlash("erreur", "Une erreur s'est produite lors de la suppression.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if user exist
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if utilisateur is already deleted
+        if ($utilisateur['deleted_at']) {
+            FlashData::setFlash("erreur", "Utilisateur déjà supprimé.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // delete user
+        $this->utilisateur->deleteById($id);
+
+        FlashData::setFlash("succes", "Utilisateur supprimer avec succès.");
+        $this->app->redirect('/user');
+    }
+
+    // function to show page of user detail
+    public function userDetail($id) {
+        // find utilisateur by id
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        $this->app->render('user/detail', [
+            'titre' => 'User - Detail',
+            'utilisateur' => $utilisateur,
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
+    // function to show page to show list of utilisateur
+    public function users() {
+        $utilisateurs = $this->utilisateur->findAllDetail();
+
+        $this->app->render('user/index', [
+            'titre' => 'User - Liste',
+            'erreur' => FlashData::getFlash('erreur'),
+            'succes' => FlashData::getFlash('succes'),
+            'utilisateurs' => $utilisateurs,
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
     }
 
     // function to update password
