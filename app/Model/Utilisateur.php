@@ -13,6 +13,19 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to update profil user info
+    function updateProfil($data) {
+        $sql = "
+            UPDATE utilisateur SET nom = ?, prenom ?, email = ?, id_langue = ? WHERE id = ?
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([$data['nom'], $data['prenom'], $data['email'], $data['id_langue'], $data['id']]);
+
+        return $stmt->rowCount();
+    }
+
     // function to find utilisateur by id with detail
     function findByIdDetail($id) {
         $sql = "

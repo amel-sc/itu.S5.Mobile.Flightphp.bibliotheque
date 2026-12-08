@@ -25,6 +25,33 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to control for of profil
+    public function formControl() {
+        // get data sended
+        $data = $this->app->request()->data->getData();
+
+        $old = [
+            'email' => (string) ($data['email'] ?? ''),
+            'nom' => (string) ($data['nom'] ?? ''),
+            'prenom' => (string) ($data['prenom'] ?? ''),
+            'langue' => (string) ($data['langue'] ?? ''),
+        ];
+
+        // champs obligatoire
+        if (
+            trim($old['email']) === ''
+            || trim($old['nom']) === ''
+            || trim($old['prenom']) === ''
+            || $old['langue'] === ''
+            || !isset($data['mdp'])
+        ) { 
+            FlashData::setOldInput($old);
+            $this->app->redirect('/profil/form');
+        }
+
+        $this->app->redirect('/profil/form');
+    }
+
     // function to get form to modify profil
     public function form() {
         // get utilisateur by id
