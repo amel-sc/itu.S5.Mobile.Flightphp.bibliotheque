@@ -11,6 +11,7 @@ $menuGestion = [
     ['Prêts', '/prets', 'pret'],
     ['Nouveau prêt', '/prets/nouveau', 'ajouter'],
     ['Adhérents', '/adherent', 'utilisateurs'],
+    ['Profil', '/profil', 'utilisateurs']
 ];
 
 $menus = [
@@ -23,6 +24,7 @@ $menus = [
         ['Accueil', '/home', 'accueil'],
         ['Catalogue', '/livres', 'livre'],
         ['Mes prêts', '/prets', 'pret'],
+        ['Profil', '/profil', 'utilisateurs']
     ],
     'bibliothecaire' => $menuGestion,
     'admin' => $menuGestion,
