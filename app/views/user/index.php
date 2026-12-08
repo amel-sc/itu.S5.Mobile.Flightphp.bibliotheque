@@ -33,12 +33,15 @@
                         <th scope="col">Rôle</th>
                         <th scope="col">Langue</th>
                         <th scope="col">Date de création</th>
+                        <th scope="col">Statut</th>
                         <th scope="col">Action</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <?php foreach ($utilisateurs as $utilisateur) { ?>
+
+                        <?php $status = $e($utilisateur['deleted_at']) ? 'Supprimer' : 'Actif' ?>
 
                         <tr>
                             <th scope="row"><?= $e($utilisateur['id']) ?></th>
@@ -47,6 +50,13 @@
                             <td><?= $e($utilisateur['role']) ?></td>
                             <td><?= $e($utilisateur['langue']) ?></td>
                             <td><?= $e($utilisateur['date_creation']) ?></td>
+                            <td>
+                                <?php if ($status === 'Actif') { ?>
+                                    <span class="badge text-bg-success"><?= $status ?></span>
+                                <?php } else { ?>
+                                    <span class="badge text-bg-danger"><?= $status ?></span>
+                                <?php } ?>
+                            </td>
                             <td>
                                 <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
                                     Détails
