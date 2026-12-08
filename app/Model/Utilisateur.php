@@ -13,6 +13,26 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to findAll with detail
+    function findAllDetail() {
+        $sql = "
+            SELECT 
+                u.*,
+                r.nom AS role,
+                l.nom AS langue
+            FROM utilisateur u 
+            LEFT JOIN role r ON r.id = u.id_role
+            LEFT JOIN langue l ON l.id = u.id_langue
+        ";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $users; 
+    }
+
     // function to findAll utilisateur
     function findAll() {
         $sql = "SELECT * FROM utilisateur";
