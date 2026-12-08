@@ -36,9 +36,6 @@ class AuthMiddleware
         if ($this->auth->estConnecte()) {
             return;
         }
-
-        FlashData::setFlash('connexion-error', 'Veuillez vous connecter pour accéder à cette page.');
-
         // halt() vide le corps, envoie les en-têtes (dont Location) et arrête la requête
         $this->app->response()->header('Location', '/connexion');
         $this->app->halt(303);
