@@ -15,8 +15,11 @@ $champs = [
 ?>
 
 <div class="container-fluid">
-    <div>
-        <h1 class="mb-4">Profil utilisateur</h1>
+    <div class="d-flex align-items-center justify-content-start gap-3 mb-4">
+        <a href="/user" class="btn btn-secondary">
+            Retour
+        </a>
+        <h1 class="">Profil utilisateur</h1>
     </div>
 
     <div class="card col">

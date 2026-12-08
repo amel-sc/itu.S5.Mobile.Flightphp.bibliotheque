@@ -44,7 +44,7 @@
                             <td><?= $e($utilisateur['langue']) ?></td>
                             <td><?= $e($utilisateur['date_creation']) ?></td>
                             <td>
-                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
                                     Détails
                                 </a>
                             </td>
