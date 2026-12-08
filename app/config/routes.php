@@ -10,18 +10,55 @@
 
 use App\Controller\api\FormationApiController;
 use App\Controller\HomeController;
+use App\Controller\AdherentController;
 use App\Controller\FormationController;
 use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
+use App\Middleware\AdminMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 use App\Controller\LivreController;
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+$router->group('', function (Router $router) use ($config, $app) {
+    $router->get('/', function () use ($app) {
+        $app->redirect('/connexion');
+    });
+
     // auth
+    // connexion
     $router->get('/connexion', [AuthController::class, 'afficherConnexion']);
     $router->post('/connexion', [AuthController::class, 'connexion']);
+
+    // inscription
+    $router->get('/inscription', [AuthController::class, 'afficherInscription']);
+    $router->post('/inscription', [AuthController::class, 'inscription']);
+
+    // Auth protected
+    $router->group('', function (Router $router) {
+        // acceuil
+        $router->get('/home', [HomeController::class, 'index']);
+        // deconnexion
+        $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+    }, [AuthMiddleware::class]);
+
+    // adherent
+    $router->group('/adherent', function (Router $router) {
+        $router->get('', [AdherentController::class, 'index']);
+    }, [AuthMiddleware::class, AdminMiddleware::class]);
+
+    // not found
+    $app->map('notFound', function () use ($app) {
+
+        $app->response()->status(404);
+
+        $app->render('erreurs/404', [
+            'titre' => 'Page introuvable',
+            'nonce' => $app->get('csp_nonce')
+        ]);
+
+    });
 
     // =====================================
     // CATALOGUE DES LIVRES (PUBLIC)

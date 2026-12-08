@@ -8,7 +8,7 @@
     <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
 
     <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
-    <!-- <link rel="stylesheet" href="/assets/bootstrap/css/app.css"> -->
+    <link rel="stylesheet" href="/assets/bootstrap/css/app.css">
 </head>
 
 <body>

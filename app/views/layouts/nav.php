@@ -6,13 +6,13 @@ $pageActuelle = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 $menus = [
     'visiteur' => [
-        'Accueil' => '/',
+        'Accueil' => '/home',
         'Catalogue' => '/catalogue',
         'Connexion' => '/connexion'
     ],
 
     'adherent' => [
-        'Accueil' => '/',
+        'Accueil' => '/home',
         'Catalogue' => '/catalogue',
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
@@ -20,7 +20,7 @@ $menus = [
     ],
 
     'bibliothecaire' => [
-        'Accueil' => '/',
+        'Accueil' => '/home',
         'Catalogue' => '/catalogue',
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
@@ -28,7 +28,7 @@ $menus = [
     ],
 
     'admin' => [
-        'Accueil' => '/',
+        'Accueil' => '/home',
         'Catalogue' => '/catalogue',
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',

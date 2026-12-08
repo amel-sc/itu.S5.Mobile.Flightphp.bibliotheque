@@ -68,6 +68,7 @@ $database = new Database();
 $pdo = $database->getConnection();
 
 $app->set('db', $pdo);
+$app->set('csp_nonce', $nonce);
 
 // ---------------------------------------------------------------------------
 // Twig

@@ -9,7 +9,8 @@ VALUES
     (1, 'admin'),
     (2, 'bibliothecaire'),
     (3, 'adherent'),
-    (4, 'visiteur');
+    (4, 'visiteur'),
+    (5, 'utilisateur');
 
 -- =========================================
 -- 2. LANGUES
