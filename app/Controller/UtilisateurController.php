@@ -25,6 +25,20 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to get user form
+    public function userForm() {
+        $langues = $this->langue->findAll();
+
+        $this->app->render('user/form', [
+            'titre' => 'User - Form',
+            'erreur' => FlashData::getFlash('erreur'),
+            'succes' => FlashData::getFlash('succes'),
+            'old' => FlashData::getOldInput(),
+            'langues' => $langues,
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
     // function to restore utilisateur by id
     public function userRestore($id) {
         // verify if utilisateur is not the one connected

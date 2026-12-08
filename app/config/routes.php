@@ -123,6 +123,7 @@ $router->group('', function (Router $router) use ($app) {
         $router->get('/user/@id:[0-9]+', [UtilisateurController::class, 'userDetail']);
         $router->post('/user/@id:[0-9]+/delete', [UtilisateurController::class, 'userDelete']);
         $router->post('/user/@id:[0-9]+/restore', [UtilisateurController::class, 'userRestore']);
+        $router->get('/user/form', [UtilisateurController::class, 'userForm']);
         // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
     }, [AdminMiddleware::class]);
 
