@@ -9,6 +9,7 @@ $champs = [
     'Email' => $utilisateur['email'],
     'Rôle' => $utilisateur['role'],
     'Langue' => $utilisateur['langue'],
+    'Statut' => $utilisateur['deleted_at'],
     // CURRENT_TIMESTAMP de SQLite est en UTC
     'Inscrit le' => date('d/m/Y', strtotime($utilisateur['date_creation'])),
 ];
@@ -31,7 +32,14 @@ $champs = [
             <dl class="row mb-0">
                 <?php foreach ($champs as $libelle => $valeur) { ?>
                     <dt class="col-sm-4"><?= $e($libelle) ?></dt>
-                    <dd class="col-sm-8"><?= $e($valeur) ?></dd>
+                    <dd class="col-sm-8">
+                        <?php if ($e($libelle) == 'Statut') { ?>
+                        <?php $statut = $e($valeur) ? 'Supprimer' : 'Actif' ?>
+                            <span class="badge <?= $statut === 'Supprimer' ? 'text-bg-danger' : 'text-bg-success' ?>"><?= $statut ?></span>
+                        <?php } else { ?>
+                            <?= $e($valeur) ?>
+                        <?php } ?>
+                    </dd>
                 <?php } ?>
             </dl>
         </div>
