@@ -27,8 +27,11 @@ class UtilisateurController
 
     // function to show page to show list of utilisateur
     public function users() {
+        $utilisateurs = $this->utilisateur->findAll();
+
         $this->app->render('user/index', [
             'titre' => 'User - Liste',
+            'utilisateurs' => $utilisateurs,
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }

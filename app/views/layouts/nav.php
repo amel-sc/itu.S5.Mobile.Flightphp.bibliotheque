@@ -13,6 +13,9 @@ $menuGestion = [
     ['Profil', '/profil', 'utilisateurs']
 ];
 
+$menuAdmin = $menuGestion;
+$menuAdmin[] = ['User', '/user', 'utilisateur'];
+
 $menus = [
     'visiteur' => [
         ['Catalogue', '/livres', 'livre'],
@@ -26,7 +29,7 @@ $menus = [
         ['Profil', '/profil', 'utilisateurs']
     ],
     'bibliothecaire' => $menuGestion,
-    'admin' => $menuGestion,
+    'admin' => $menuAdmin,
 ];
 
 $libellesRoles = [
