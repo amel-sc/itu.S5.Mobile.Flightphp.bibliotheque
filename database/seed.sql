@@ -458,3 +458,197 @@ VALUES
         1,
         3
     );
+
+-- =========================================
+-- 5000 LIVRES SUPPLEMENTAIRES POUR TEST PERFORMANCE
+-- =========================================
+WITH RECURSIVE nombres(n) AS (
+    SELECT
+        1
+    UNION
+    ALL
+    SELECT
+        n + 1
+    FROM
+        nombres
+    WHERE
+        n < 5000
+)
+INSERT
+    OR IGNORE INTO livre (
+        isbn,
+        titre,
+        annee,
+        resume,
+        id_auteur,
+        id_genre,
+        nombre_exemplaires
+    )
+SELECT
+    printf('979%010d', n),
+    printf(
+        'Livre de test %05d - %s',
+        n,
+        CASE
+            n % 5
+            WHEN 0 THEN 'Programmation PHP'
+            WHEN 1 THEN 'Histoire du monde'
+            WHEN 2 THEN 'Science fiction'
+            WHEN 3 THEN 'Roman francais'
+            ELSE 'Developpement personnel'
+        END
+    ),
+    1950 + (n % 76),
+    printf(
+        'Resume du livre de test numero %d pour tester les performances de recherche.',
+        n
+    ),
+    1 + (n % 5),
+    1 + (n % 5),
+    1 + (n % 10)
+FROM
+    nombres;
+
+-- =====================================
+-- PRÊTS EN COURS (2)
+-- =====================================
+INSERT INTO
+    pret (
+        id_livre,
+        id_utilisateur,
+        id_bibliothecaire,
+        date_pret,
+        date_retour_prevue,
+        id_statut
+    )
+VALUES
+    (
+        1,
+        3,
+        2,
+        date('now', '-3 days'),
+        date('now', '+11 days'),
+        1
+    ),
+    (
+        2,
+        4,
+        2,
+        date('now', '-5 days'),
+        date('now', '+9 days'),
+        1
+    );
+
+-- =====================================
+-- PRÊTS EN RETARD (3)
+-- =====================================
+INSERT INTO
+    pret (
+        id_livre,
+        id_utilisateur,
+        id_bibliothecaire,
+        date_pret,
+        date_retour_prevue,
+        id_statut
+    )
+VALUES
+    (
+        3,
+        5,
+        2,
+        date('now', '-25 days'),
+        date('now', '-11 days'),
+        1
+    ),
+    (
+        4,
+        3,
+        2,
+        date('now', '-30 days'),
+        date('now', '-16 days'),
+        1
+    ),
+    (
+        5,
+        4,
+        2,
+        date('now', '-20 days'),
+        date('now', '-6 days'),
+        1
+    );
+
+-- =====================================
+-- PRÊTS RENDUS (5)
+-- =====================================
+INSERT INTO
+    pret (
+        id_livre,
+        id_utilisateur,
+        id_bibliothecaire,
+        date_pret,
+        date_retour_prevue,
+        id_statut
+    )
+VALUES
+    (
+        1,
+        5,
+        2,
+        date('now', '-2 months'),
+        date('now', '-1 month'),
+        2
+    ),
+    (
+        2,
+        3,
+        2,
+        date('now', '-3 months'),
+        date('now', '-2 months'),
+        2
+    ),
+    (
+        3,
+        4,
+        2,
+        date('now', '-4 months'),
+        date('now', '-3 months'),
+        2
+    ),
+    (
+        4,
+        5,
+        2,
+        date('now', '-5 months'),
+        date('now', '-4 months'),
+        2
+    ),
+    (
+        5,
+        3,
+        2,
+        date('now', '-6 months'),
+        date('now', '-5 months'),
+        2
+    );
+
+-- =====================================
+-- PRÊT ANNULÉ (1)
+-- =====================================
+INSERT INTO
+    pret (
+        id_livre,
+        id_utilisateur,
+        id_bibliothecaire,
+        date_pret,
+        date_retour_prevue,
+        id_statut
+    )
+VALUES
+    (
+        2,
+        4,
+        2,
+        date('now', '-1 month'),
+        date('now', '-14 days'),
+        3
+    );

@@ -74,25 +74,6 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
-.sidebar .nav-item form {
-    margin: 0;
-    padding: 0;
-}
-
-.sidebar a.nav-link,
-.sidebar button.nav-link {
-    display: block;
-    width: 100%;
-    margin: 0;
-    padding: 8px 16px;
-    border: 0;
-    font: inherit;
-    line-height: 1.5;
-    text-align: left;
-}
-
-.sidebar .nav-link:hover {
-    background-color: #495057;
 }
 
 .app-main {
@@ -534,7 +515,6 @@ form.row.g-3.mb-4 {
     height: 100%;
     color: inherit;
     text-decoration: none;
-    border-left: 5px solid var(--indicateur-couleur, var(--app-accent));
     transition: transform .15s, box-shadow .15s;
 }
 
@@ -670,4 +650,11 @@ form.row.g-3.mb-4 {
     .auth-visuel {
         display: none;
     }
+}
+
+/* Pagination compacte : numéro de page au milieu */
+.pagination .page-actuelle {
+    min-width: 9rem;
+    text-align: center;
+    font-weight: 600;
 }

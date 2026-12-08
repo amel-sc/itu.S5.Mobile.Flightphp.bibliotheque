@@ -147,43 +147,9 @@ function lienTri(string $colonne, string $libelle, string $tri, string $ordre, a
 
         </div>
 
-        <!-- Pagination -->
-        <?php if ($pagination->getTotalPages() > 1) { ?>
-
-            <nav aria-label="Pagination des livres">
-
-                <ul class="pagination justify-content-center">
-
-                    <li class="page-item <?= $pagination->getCurrentPage() <= 1 ? 'disabled' : '' ?>">
-                        <a class="page-link"
-                            href="<?= htmlspecialchars($pagination->url($pagination->getCurrentPage() - 1), ENT_QUOTES, 'UTF-8') ?>">
-                            Précédent
-                        </a>
-                    </li>
-
-                    <?php for ($i = 1; $i <= $pagination->getTotalPages(); $i++) { ?>
-
-                        <li class="page-item <?= $i === $pagination->getCurrentPage() ? 'active' : '' ?>">
-                            <a class="page-link" href="<?= htmlspecialchars($pagination->url($i), ENT_QUOTES, 'UTF-8') ?>">
-                                <?= $i ?>
-                            </a>
-                        </li>
-
-                    <?php } ?>
-
-                    <li
-                        class="page-item <?= $pagination->getCurrentPage() >= $pagination->getTotalPages() ? 'disabled' : '' ?>">
-                        <a class="page-link"
-                            href="<?= htmlspecialchars($pagination->url($pagination->getCurrentPage() + 1), ENT_QUOTES, 'UTF-8') ?>">
-                            Suivant
-                        </a>
-                    </li>
-
-                </ul>
-
-            </nav>
-
-        <?php } ?>
+        <!-- Pagination : Précédent | Page X sur Y | Suivant -->
+        <?php $libellePagination = 'Pagination des livres'; ?>
+        <?php require __DIR__ . '/../layouts/pagination.php'; ?>
 
     <?php } else { ?>
 
