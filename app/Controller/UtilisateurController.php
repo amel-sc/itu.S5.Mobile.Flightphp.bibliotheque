@@ -24,7 +24,7 @@ class UtilisateurController
     // function to get profil user
     public function index() {
         // get utilisateur by id
-        $user = $this->utilisateur->findById($_SESSION['id_user']);
+        $user = $this->utilisateur->findByIdDetail($_SESSION['id_user']);
 
         if (!$user) {
             $this->app->redirect('/connexion');

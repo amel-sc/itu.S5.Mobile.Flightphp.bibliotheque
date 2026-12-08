@@ -7,8 +7,8 @@ $champs = [
     'Nom' => $utilisateur['nom'],
     'Prénom' => $utilisateur['prenom'],
     'Email' => $utilisateur['email'],
-    'Rôle' => $utilisateur['id_role'],
-    'Langue' => $utilisateur['id_langue'],
+    'Rôle' => $utilisateur['role'],
+    'Langue' => $utilisateur['langue'],
     // CURRENT_TIMESTAMP de SQLite est en UTC
     'Inscrit le' => date('d/m/Y', strtotime($utilisateur['date_creation'])),
 ];
