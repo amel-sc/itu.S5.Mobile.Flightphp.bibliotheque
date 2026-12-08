@@ -26,9 +26,14 @@ class UtilisateurController
         // get utilisateur by id
         $user = $this->utilisateur->findById($_SESSION['id_user']);
 
+        if (!$user) {
+            $this->app->redirect('/connexion');
+            return;
+        }
+
         $this->app->render('user/index', [
             'titre' => 'Profil utilisateur',
-            'user' => $user,
+            'utilisateur' => $user,
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }
