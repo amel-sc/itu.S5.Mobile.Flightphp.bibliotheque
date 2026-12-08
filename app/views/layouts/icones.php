@@ -3,6 +3,7 @@
 /**
  * Icônes SVG en ligne (style "trait", 24x24). Aucune dépendance externe,
  * compatible avec la CSP. Usage dans une vue : <?= icone('livre') ?>
+ * https://lucide.dev/
  */
 if (!function_exists('icone')) {
     function icone(string $nom): string
@@ -21,6 +22,7 @@ if (!function_exists('icone')) {
             'horloge' => '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
             'recherche' => '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
             'cadenas' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+            'utilisateur' => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
         ];
 
         return '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
