@@ -83,6 +83,7 @@ $router->group('', function (Router $router) use ($app) {
             $router->get('/form', [UtilisateurController::class, 'form']);
             $router->post('/form', [UtilisateurController::class, 'formControl']);
             $router->get('/form/mdp', [UtilisateurController::class, 'formMdp']);
+            $router->post('/form/mdp', [UtilisateurController::class, 'formMdpControl']);
         });
 
         // Liste et détail : un adhérent ne voit que ses propres prêts
