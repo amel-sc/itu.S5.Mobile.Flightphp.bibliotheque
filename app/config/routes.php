@@ -118,9 +118,10 @@ $router->group('', function (Router $router) use ($app) {
     // =====================================
         
     $router->group('', function (Router $router) {
-        // Adhérents
+        // user
         $router->get('/user', [UtilisateurController::class, 'users']);
         $router->get('/user/@id:[0-9]+', [UtilisateurController::class, 'userDetail']);
+        $router->post('/user/@id:[0-9]+/delete', [UtilisateurController::class, 'userDelete']);
         // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
     }, [AdminMiddleware::class]);
 

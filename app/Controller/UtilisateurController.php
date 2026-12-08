@@ -25,6 +25,31 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to delete utilisateur by id
+    public function userDelete($id) {
+        // verify if utilisateur is not the one connected
+        if ($id == $_SESSION['id_user']) {
+            FlashData::setFlash("erreur", "Une erreur s'est produite lors de la suppression.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if user exist
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // delete user
+        $this->utilisateur->deleteById($id);
+
+        FlashData::setFlash("succes", "Utilisateur supprimer avec succès.");
+        $this->app->redirect('/user');
+    }
+
     // function to show page of user detail
     public function userDetail($id) {
         // find utilisateur by id
@@ -50,6 +75,7 @@ class UtilisateurController
         $this->app->render('user/index', [
             'titre' => 'User - Liste',
             'erreur' => FlashData::getFlash('erreur'),
+            'succes' => FlashData::getFlash('succes'),
             'utilisateurs' => $utilisateurs,
             'nonce' => $this->app->get('csp_nonce')
         ]);
