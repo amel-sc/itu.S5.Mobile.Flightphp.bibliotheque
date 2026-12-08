@@ -13,6 +13,17 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to reset deleted user
+    function restorerById($id) {
+        $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([null, $id]);
+
+        return $stmt->rowCount();
+    }
+
     // function to delete user (update deleted_at to date)
     function deleteById($id) {
         $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
