@@ -22,7 +22,7 @@ $champs = [
         </a>
     </div>
 
-    <div class="card col-12 col-lg-8 col-xl-6">
+    <div class="card col">
         <div class="card-header">
             <h2 class="h5 mb-0"><?= $e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h2>
         </div>

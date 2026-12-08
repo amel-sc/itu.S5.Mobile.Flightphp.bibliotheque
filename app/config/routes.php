@@ -81,8 +81,9 @@ $router->group('', function (Router $router) use ($app) {
         $router->group('/profil', function (Router $router) { 
             $router->get('', [UtilisateurController::class, 'index']);
             $router->get('/form', [UtilisateurController::class, 'form']);
+            $router->post('/form', [UtilisateurController::class, 'formControl']);
         });
-        
+
         // Liste et détail : un adhérent ne voit que ses propres prêts
         $router->get('/prets', [PretController::class, 'index']);
         $router->get('/prets/@id:[0-9]+', [PretController::class, 'show']);

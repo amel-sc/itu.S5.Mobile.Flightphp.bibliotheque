@@ -9,31 +9,28 @@
         <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
     <?php } ?>
 
-    <form action="/profil/modifier" method="post" class="col-12 col-lg-8 col-xl-6">
+    <form action="/profil/form" method="post">
         <div class="mb-3">
             <label for="nom" class="form-label">Nom</label>
             <input type="text" class="form-control" id="nom" name="nom"
-                value="<?= $e($utilisateur['nom']) ?>" required>
+                value="<?= $e($old['nom'] ?? $utilisateur['nom']) ?>" required>
         </div>
 
         <div class="mb-3">
             <label for="prenom" class="form-label">Prénom</label>
             <input type="text" class="form-control" id="prenom" name="prenom"
-                value="<?= $e($utilisateur['prenom']) ?>" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email"
-                value="<?= $e($utilisateur['email']) ?>" required>
+                value="<?= $e($old['prenom'] ?? $utilisateur['prenom']) ?>" required>
         </div>
 
         <div class="mb-3">
             <label for="id_langue" class="form-label">Langue</label>
+
+            <?php $langueChoisie = (int) ($old['id_langue'] ?? $utilisateur['id_langue']); ?>
+
             <select class="form-control" id="id_langue" name="id_langue" required>
                 <?php foreach ($langues as $langue) { ?>
                     <option value="<?= $e($langue['id']) ?>"
-                        <?= (int) $langue['id'] === (int) $utilisateur['id_langue'] ? 'selected' : '' ?>>
+                        <?= (int) $langue['id'] === $langueChoisie ? 'selected' : '' ?>>
                         <?= $e($langue['nom']) ?>
                     </option>
                 <?php } ?>

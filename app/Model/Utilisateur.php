@@ -16,12 +16,12 @@ class Utilisateur
     // function to update profil user info
     function updateProfil($data) {
         $sql = "
-            UPDATE utilisateur SET nom = ?, prenom ?, email = ?, id_langue = ? WHERE id = ?
+            UPDATE utilisateur SET nom = ?, prenom = ?, id_langue = ? WHERE id = ?
         ";
 
         $stmt = $this->db->prepare($sql);
 
-        $stmt->execute([$data['nom'], $data['prenom'], $data['email'], $data['langue'], $data['id']]);
+        $stmt->execute([$data['nom'], $data['prenom'], $data['id_langue'], $data['id']]);
 
         return $stmt->rowCount();
     }
