@@ -15,8 +15,6 @@
  * @var \Dice\Dice $container (défini dans services.php)
  */
 
-use App\Controller\api\FormationApiController;
-use App\Controller\UtilisateurController;
 use App\Controller\AdherentController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
