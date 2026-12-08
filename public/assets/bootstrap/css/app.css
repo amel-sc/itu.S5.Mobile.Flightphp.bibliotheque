@@ -6,11 +6,22 @@
 
 .sidebar .nav-link {
     color: white;
+    width: 100%;
+    text-align: left;
     border-radius: 6px;
 }
 
 .sidebar .nav-link:hover {
     background-color: #495057;
+}
+
+.sidebar .nav-pills {
+    width: 100%;
+    align-items: stretch;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
 }
 
 .sidebar .nav-link.active {
