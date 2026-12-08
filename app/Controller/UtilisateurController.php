@@ -25,6 +25,38 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to restore utilisateur by id
+    public function userRestore($id) {
+        // verify if utilisateur is not the one connected
+        if ($id == $_SESSION['id_user']) {
+            FlashData::setFlash("erreur", "Une erreur s'est produite lors de la suppression.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if user exist
+        $utilisateur = $this->utilisateur->findByIdDetail($id);
+
+        if (!$utilisateur) {
+            FlashData::setFlash("erreur", "Utilisateur introuvable.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // verify if utilisateur is already restaured
+        if (!$utilisateur['deleted_at']) {
+            FlashData::setFlash("erreur", "Utilisateur déjà restauré.");
+            $this->app->redirect('/user');
+            return;
+        }
+
+        // restore user
+        $this->utilisateur->restoreById($id);
+
+        FlashData::setFlash("succes", "Utilisateur restaurer avec succès.");
+        $this->app->redirect('/user');
+    }
+
     // function to delete utilisateur by id
     public function userDelete($id) {
         // verify if utilisateur is not the one connected
