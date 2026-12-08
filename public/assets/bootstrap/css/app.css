@@ -673,3 +673,7 @@ form.row.g-3.mb-4 {
         display: none;
     }
 }
+
+.app-main form.form-large {
+    max-width: none !important;
+}

@@ -12,7 +12,7 @@
         <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
     <?php } ?>
 
-    <form action="/profil/form/mdp" method="post">
+    <form action="/profil/form/mdp" method="post" class="form-large">
         <div class="mb-4">
             <label for="old-pwd-input" class="form-label">Ancien mot de passe</label>
             <div class="input-group">

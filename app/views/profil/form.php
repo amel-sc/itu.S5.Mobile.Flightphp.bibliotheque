@@ -13,7 +13,7 @@
         <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
     <?php } ?>
 
-    <form action="/profil/form" method="post">
+    <form action="/profil/form" method="post" class="form-large">
         <div class="mb-3">
             <label for="nom" class="form-label">Nom</label>
             <input type="text" class="form-control" id="nom" name="nom"
