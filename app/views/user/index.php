@@ -23,13 +23,13 @@
 
                 <thead class="table-dark">
                     <tr>
-                        <th>ID</th>
-                        <th>Nom</th>
-                        <th>Email</th>
-                        <th>Rôle</th>
-                        <th>Langue</th>
-                        <th>Date de création</th>
-                        <th>Action</th>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Langue</th>
+                        <th scope="col">Date de création</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
 
@@ -37,11 +37,11 @@
                     <?php foreach ($utilisateurs as $utilisateur) { ?>
 
                         <tr>
-                            <td><?= $e($utilisateur['id']) ?></td>
+                            <th scope="row"><?= $e($utilisateur['id']) ?></th>
                             <td><?= $e($utilisateur['nom']) ?> <?= $e($utilisateur['prenom']) ?></td>
                             <td><?= $e($utilisateur['email']) ?></td>
-                            <td><?= $e($utilisateur['id_role']) ?></td>
-                            <td><?= $e($utilisateur['id_langue']) ?></td>
+                            <td><?= $e($utilisateur['role']) ?></td>
+                            <td><?= $e($utilisateur['langue']) ?></td>
                             <td><?= $e($utilisateur['date_creation']) ?></td>
                             <td>
                                 <a href="#" class="btn btn-sm btn-outline-primary">

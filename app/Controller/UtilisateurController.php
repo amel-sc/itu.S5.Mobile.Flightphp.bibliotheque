@@ -27,7 +27,7 @@ class UtilisateurController
 
     // function to show page to show list of utilisateur
     public function users() {
-        $utilisateurs = $this->utilisateur->findAll();
+        $utilisateurs = $this->utilisateur->findAllDetail();
 
         $this->app->render('user/index', [
             'titre' => 'User - Liste',
