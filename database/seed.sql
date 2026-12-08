@@ -459,6 +459,56 @@ VALUES
         3
     );
 
+-- =========================================
+-- 5000 LIVRES SUPPLEMENTAIRES POUR TEST PERFORMANCE
+-- =========================================
+WITH RECURSIVE nombres(n) AS (
+    SELECT
+        1
+    UNION
+    ALL
+    SELECT
+        n + 1
+    FROM
+        nombres
+    WHERE
+        n < 5000
+)
+INSERT
+    OR IGNORE INTO livre (
+        isbn,
+        titre,
+        annee,
+        resume,
+        id_auteur,
+        id_genre,
+        nombre_exemplaires
+    )
+SELECT
+    printf('979%010d', n),
+    printf(
+        'Livre de test %05d - %s',
+        n,
+        CASE
+            n % 5
+            WHEN 0 THEN 'Programmation PHP'
+            WHEN 1 THEN 'Histoire du monde'
+            WHEN 2 THEN 'Science fiction'
+            WHEN 3 THEN 'Roman francais'
+            ELSE 'Developpement personnel'
+        END
+    ),
+    1950 + (n % 76),
+    printf(
+        'Resume du livre de test numero %d pour tester les performances de recherche.',
+        n
+    ),
+    1 + (n % 5),
+    1 + (n % 5),
+    1 + (n % 10)
+FROM
+    nombres;
+
 -- =====================================
 -- PRÊTS EN COURS (2)
 -- =====================================
