@@ -19,7 +19,6 @@ class HomeController
     {
         $this->app->render('home/index', [
             'titre' => 'Accueil - Bibliothèque',
-            'role' => 'visiteur'
         ]);
     }
 }

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/icones.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -5,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?> · Bibliothèque</title>
 
     <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/bootstrap/css/app.css">
@@ -13,14 +14,29 @@
 
 <body>
 
-    <?php require __DIR__ . '/nav.php'; ?>
+    <div class="app-shell">
 
-    <main class="flex-grow-1 p-4">
+        <?php require __DIR__ . '/nav.php'; ?>
 
-        <?php if (isset($messageFlash)) { ?>
-            <div class="alert alert-info alert-dismissible fade show" role="alert">
-                <?= htmlspecialchars($messageFlash, ENT_QUOTES, 'UTF-8') ?>
+        <div class="app-content">
 
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-            </div>
-        <?php } ?>
+            <!-- Barre du haut : mobile uniquement -->
+            <header class="app-topbar d-lg-none">
+                <button class="btn btn-menu" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Ouvrir le menu">
+                    <?= icone('menu') ?>
+                </button>
+                <a href="/home" class="app-marque">
+                    <span class="app-marque-logo"><?= icone('livre') ?></span>
+                    Bibliothèque
+                </a>
+            </header>
+
+            <main class="app-main">
+
+                <?php if (isset($messageFlash)) { ?>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <?= htmlspecialchars($messageFlash, ENT_QUOTES, 'UTF-8') ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                <?php } ?>

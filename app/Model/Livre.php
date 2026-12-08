@@ -227,4 +227,47 @@ class Livre
             ':id' => $id
         ]);
     }
+    // Supprimer logiquement un livre
+    public function supprimer(int $id): array
+    {
+        // Vérifier si le livre possède un prêt en cours
+        $sql = "SELECT COUNT(*)
+            FROM pret p
+            INNER JOIN statut_pret sp ON sp.id = p.id_statut
+            WHERE p.id_livre = :id
+            AND LOWER(TRIM(sp.nom)) IN ('en_cours', 'en cours')";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        $nombrePrets = (int) $stmt->fetchColumn();
+
+        if ($nombrePrets > 0) {
+            return [
+                'succes' => false,
+                'message' => 'Impossible de supprimer ce livre : il possède un prêt en cours.'
+            ];
+        }
+
+        // Effectuer la suppression logique
+        $sql = "UPDATE livre
+            SET deleted_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+            AND deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        if ($stmt->rowCount() > 0) {
+            return [
+                'succes' => true,
+                'message' => 'Le livre a été supprimé avec succès.'
+            ];
+        }
+
+        return [
+            'succes' => false,
+            'message' => 'Livre introuvable ou déjà supprimé.'
+        ];
+    }
 }

@@ -3,82 +3,114 @@
 /**
  * Application routes.
  *
+ * Niveaux d'accès (voir ROLES_ET_DESIGN.md) :
+ *   public    : tout le monde (visiteur compris)
+ *   connecté  : AuthMiddleware      -> sinon redirection /connexion
+ *   gestion   : GestionMiddleware   -> bibliothécaire + admin, sinon 403
+ *   admin     : AdminMiddleware     -> admin, sinon 403
+ *
  * @var \flight\net\Router $router
  * @var \flight\Engine<object> $app
  * @var \App\Utils\Config $config
+ * @var \Dice\Dice $container (défini dans services.php)
  */
 
-use App\Controller\api\FormationApiController;
-use App\Controller\HomeController;
 use App\Controller\AdherentController;
-use App\Controller\FormationController;
 use App\Controller\AuthController;
-use App\Middleware\SecurityHeadersMiddleware;
-use App\Middleware\AuthMiddleware;
-use App\Middleware\RoleMiddleware;
-use App\Middleware\AdminMiddleware;
-use App\Utils\DatabaseFactory;
-use flight\net\Router;
+use App\Controller\DashboardController;
+use App\Controller\HomeController;
 use App\Controller\LivreController;
+use App\Controller\PretController;
+use App\Middleware\AdminMiddleware;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\ContexteVueMiddleware;
+use App\Middleware\GestionMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
+use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config, $app) {
+// Page 404 commune (dans le layout, avec le menu du rôle courant).
+// Passe par response() : un echo direct partirait avec le code 200.
+$app->map('notFound', function () use ($app, $container) {
+    // Aucune route trouvée => les middlewares n'ont pas tourné : contexte des vues
+    /** @var ContexteVueMiddleware $contexte */
+    $contexte = $container->create(ContexteVueMiddleware::class);
+    $contexte->before([]);
+
+    $page = $app->view()->fetch('erreurs/404', [
+        'titre' => 'Page introuvable',
+    ]);
+
+    // Pas de send() ici : Flight envoie la réponse à la fin de la requête
+    // (un send() depuis un contrôleur serait capturé par le tampon de la route)
+    $reponse = $app->response();
+    $reponse->clearBody();
+    $reponse->status(404);
+    $reponse->write($page);
+});
+
+$router->group('', function (Router $router) use ($app) {
+
+    // =====================================
+    // PUBLIC
+    // =====================================
+
     $router->get('/', function () use ($app) {
-        $app->redirect('/connexion');
+        $app->redirect('/home');
     });
 
-    // auth
-    // connexion
+    // Connexion / inscription (redirigent vers /home si déjà connecté)
     $router->get('/connexion', [AuthController::class, 'afficherConnexion']);
     $router->post('/connexion', [AuthController::class, 'connexion']);
-
-    // inscription
     $router->get('/inscription', [AuthController::class, 'afficherInscription']);
     $router->post('/inscription', [AuthController::class, 'inscription']);
 
-    // Auth protected
-    $router->group('', function (Router $router) {
-        // acceuil
-        $router->get('/home', [HomeController::class, 'index']);
-        // deconnexion
-        $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
-    }, [AuthMiddleware::class]);
-
-    // adherent
-    $router->group('/adherent', function (Router $router) {
-        $router->get('', [AdherentController::class, 'index']);
-    }, [AuthMiddleware::class, AdminMiddleware::class]);
-
-    // not found
-    $app->map('notFound', function () use ($app) {
-
-        $app->response()->status(404);
-
-        $app->render('erreurs/404', [
-            'titre' => 'Page introuvable',
-            'nonce' => $app->get('csp_nonce')
-        ]);
-
-    });
-
-    // =====================================
-    // CATALOGUE DES LIVRES (PUBLIC)
-    // =====================================
-
+    // Catalogue
     $router->get('/livres', [LivreController::class, 'index']);
-
     $router->get('/livres/@id:[0-9]+', [LivreController::class, 'show']);
 
+    // =====================================
+    // CONNECTÉ (tous les rôles)
+    // =====================================
+
+    $router->group('', function (Router $router) {
+        $router->get('/home', [HomeController::class, 'index']);
+        $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+
+        // Liste et détail : un adhérent ne voit que ses propres prêts
+        $router->get('/prets', [PretController::class, 'index']);
+        $router->get('/prets/@id:[0-9]+', [PretController::class, 'show']);
+    }, [AuthMiddleware::class]);
 
     // =====================================
-    // GESTION DES LIVRES
+    // GESTION (bibliothécaire + admin)
     // =====================================
 
-    $router->get('/gestion/livres/nouveau', [LivreController::class, 'create']);
+    $router->group('', function (Router $router) {
+        // Tableau de bord
+        $router->get('/gestion/tableau-de-bord', [DashboardController::class, 'index']);
 
-    $router->post('/gestion/livres/nouveau', [LivreController::class, 'store']);
+        // Livres
+        $router->get('/gestion/livres/nouveau', [LivreController::class, 'create']);
+        $router->post('/gestion/livres/nouveau', [LivreController::class, 'store']);
+        $router->get('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'edit']);
+        $router->post('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'update']);
+        $router->post('/gestion/livres/@id:[0-9]+/supprimer', [LivreController::class, 'destroy']);
 
-    $router->get('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'edit']);
+        // Prêts
+        $router->get('/prets/nouveau', [PretController::class, 'create']);
+        $router->post('/prets/nouveau', [PretController::class, 'store']);
+        $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
 
-    $router->post('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'update']);
+        // Adhérents
+        $router->get('/adherent', [AdherentController::class, 'index']);
+    }, [GestionMiddleware::class]);
 
-}, [SecurityHeadersMiddleware::class]);
+    // =====================================
+    // ADMIN
+    // =====================================
+
+    $router->group('', function (Router $router) {
+        $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
+    }, [AdminMiddleware::class]);
+
+}, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

@@ -1,50 +1,46 @@
-<!DOCTYPE html>
-<html lang="fr">
+<?php require __DIR__ . '/../layouts/auth-head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<h1 class="mb-1">Connexion</h1>
+<p class="text-secondary mb-4">Accédez à vos prêts et à la gestion de la bibliothèque.</p>
 
-    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
+<?php if (!empty($succes)) { ?>
+    <div class="alert alert-success" role="alert">
+        <?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
 
-    <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
-    <!-- <link rel="stylesheet" href="/assets/bootstrap/css/app.css"> -->
-</head>
+<?php if (!empty($erreur)) { ?>
+    <div class="alert alert-danger" role="alert">
+        <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
 
-<body>
+<form action="/connexion" method="post" class="form-inline">
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" name="email" autocomplete="email"
+            value="<?= htmlspecialchars((string) ($old['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+            placeholder="nom@exemple.com" required autofocus>
+    </div>
 
-<div class="container">
-    
-    <h1>Connexion</h1>
-
-    <?php if (isset($erreur)) { ?>
-        <div class="alert theme-danger mb-3" role="alert">
-            <p><?= $erreur ?></p>
+    <div class="mb-4">
+        <label for="pwd-input" class="form-label">Mot de passe</label>
+        <div class="input-group">
+            <input type="password" class="form-control" id="pwd-input" name="mdp"
+                autocomplete="current-password" required>
+            <button id="pwd-btn" class="btn btn-outline-secondary" type="button">Afficher</button>
         </div>
-    <?php } ?>
+    </div>
 
-    <form action="/connexion" method="post">
-        <div class="form-field mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com" required>
-        </div>
-        <div class="form-field mb-3">
-            <label for="pwd-input" class="form-label">Mot de passe</label>
-            <div class="input-group">
-                <input type="password" class="form-control" id="pwd-input" name="mdp" required>
-                <button id="pwd-btn" class="btn-outline theme-secondary input-group-btn" type="button">Afficher</button>
-            </div>
-        </div>
-        <div class="d-grid gap-2 mb-3">
-            <button class="btn-solid theme-primary" type="submit">Se connecter</button>
-        </div>
-        <p class="mb-3"><a class="hover:link-70" href="#">Mot de passe oublié</a></p>
-        <p class="mb-3"><a class="hover:link-70" href="/inscription">Créer un compte</a></p>
-    </form>
-</div>
+    <div class="d-grid mb-3">
+        <button class="btn btn-primary btn-icone justify-content-center" type="submit">
+            <?= icone('connexion') ?> Se connecter
+        </button>
+    </div>
 
-<script nonce="<?= htmlspecialchars($nonce) ?>" src="/assets/js/password.js"></script>
-<script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <p class="text-center text-secondary mb-0">
+        Pas encore de compte ? <a href="/inscription">Créer un compte</a>
+    </p>
+</form>
 
-</body>
-</html>
+<?php require __DIR__ . '/../layouts/auth-foot.php'; ?>

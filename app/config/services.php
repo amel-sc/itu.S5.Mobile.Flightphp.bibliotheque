@@ -17,7 +17,7 @@
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
 use App\Utils\Database;
-use PDO;
+use App\Utils\Auth;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -100,6 +100,9 @@ $twig->addGlobal('base_url', $config->baseUrl());
 //     $app->response()->write($twig->render($template, $data));
 // });
 
+// Variables partagées avec toutes les vues PHP (layouts compris)
+$app->view()->set('nonce', $nonce);
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -143,6 +146,8 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+// Auth garde l'utilisateur chargé en cache : une seule instance par requête
+$container = $container->addRule(Auth::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
