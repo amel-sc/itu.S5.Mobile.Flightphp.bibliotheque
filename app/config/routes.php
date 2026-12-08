@@ -10,6 +10,7 @@
 
 use App\Controller\api\FormationApiController;
 use App\Controller\HomeController;
+use App\Controller\UtilisateurController;
 use App\Controller\AdherentController;
 use App\Controller\FormationController;
 use App\Controller\AuthController;
@@ -41,6 +42,10 @@ $router->group('', function (Router $router) use ($config, $app) {
         $router->get('/home', [HomeController::class, 'index']);
         // deconnexion
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+        // utilisateur
+        $router->group('/user', function (Router $router) { 
+            $router->get('', [UtilisateurController::class, 'index']);
+        });
     }, [AuthMiddleware::class]);
 
     // adherent
