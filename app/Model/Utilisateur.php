@@ -14,7 +14,7 @@ class Utilisateur
     }
 
     // function to reset deleted user
-    function restorerById($id) {
+    function restoreById($id) {
         $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
 
         $stmt = $this->db->prepare($sql);

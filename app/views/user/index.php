@@ -66,11 +66,19 @@
                                     <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
                                         Détails
                                     </a>
-                                    <form id="formConfirmation" action="/user/<?= $e($utilisateur['id']) ?>/delete" method="post">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            Supprimer
-                                        </button>
-                                    </form>
+                                    <?php if ($status == 'Actif') { ?>
+                                        <form id="formConfirmation" action="/user/<?= $e($utilisateur['id']) ?>/delete" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    <?php } else { ?>
+                                        <form id="formConfirmation" action="/user/<?= $e($utilisateur['id']) ?>/restore" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                Restaurer
+                                            </button>
+                                        </form>
+                                    <?php } ?>
                                 </div>
                             </td>
 
