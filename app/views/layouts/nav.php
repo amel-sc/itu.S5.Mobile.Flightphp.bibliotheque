@@ -1,6 +1,8 @@
 <?php
-
-$role = $role ?? 'visiteur';
+$role = 'visiteur';
+if (isset($_SESSION['role_user'])) {
+    $role = $_SESSION['role_user'];
+}
 
 $pageActuelle = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
