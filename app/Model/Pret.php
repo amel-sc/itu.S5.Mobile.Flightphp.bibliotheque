@@ -36,6 +36,7 @@ class Pret
                 titre_livre LIKE :recherche
                 OR nom_adherent LIKE :recherche
                 OR prenom_adherent LIKE :recherche
+                OR (prenom_adherent || ' ' || nom_adherent) LIKE :recherche
             )";
 
             $params[':recherche'] = '%' . $recherche . '%';
@@ -46,7 +47,7 @@ class Pret
                 $sql .= " AND LOWER(statut) IN ('en cours', 'en_cours')
                     AND date_retour_prevue < DATE('now')";
             } else {
-                $sql .= " AND LOWER(statut) = LOWER(:statut)";
+                $sql .= " AND REPLACE(LOWER(statut), '_', ' ') = LOWER(:statut)";
                 $params[':statut'] = $statut;
             }
         }
@@ -112,6 +113,7 @@ class Pret
                 titre_livre LIKE :recherche
                 OR nom_adherent LIKE :recherche
                 OR prenom_adherent LIKE :recherche
+                OR (prenom_adherent || ' ' || nom_adherent) LIKE :recherche
             )";
 
             $params[':recherche'] = '%' . $recherche . '%';
@@ -122,7 +124,7 @@ class Pret
                 $sql .= " AND LOWER(statut) IN ('en cours', 'en_cours')
                     AND date_retour_prevue < DATE('now')";
             } else {
-                $sql .= " AND LOWER(statut) = LOWER(:statut)";
+                $sql .= " AND REPLACE(LOWER(statut), '_', ' ') = LOWER(:statut)";
                 $params[':statut'] = $statut;
             }
         }
@@ -141,6 +143,33 @@ class Pret
         $stmt->execute($params);
 
         return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Suggestions pour la recherche de la liste des prêts :
+     * titres des livres et noms complets des adhérents ayant des prêts.
+     *
+     * @return list<string>
+     */
+    public function suggestionsRecherche(): array
+    {
+        $sql = "SELECT titre_livre AS libelle
+                FROM v_prets
+                WHERE titre_livre IS NOT NULL
+            UNION
+            SELECT prenom_adherent || ' ' || nom_adherent
+                FROM v_prets
+                WHERE prenom_adherent IS NOT NULL
+                AND nom_adherent IS NOT NULL
+            ORDER BY libelle";
+
+        $stmt = $this->db->query($sql);
+
+        if ($stmt === false) {
+            return [];
+        }
+
+        return array_values(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
     }
 
     public function trouver(int $id): ?array

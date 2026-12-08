@@ -10,57 +10,72 @@ use PHPUnit\Framework\TestCase;
 
 class PretTest extends TestCase
 {
-    public function testCreerEnregistreLeBibliothecaireEtLePret(): void
+    private Pret $pret;
+
+    protected function setUp(): void
     {
         $db = new PDO('sqlite::memory:');
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $db->exec('CREATE TABLE livre (id INTEGER PRIMARY KEY, nombre_exemplaires INTEGER, deleted_at TEXT)');
-        $db->exec('CREATE TABLE utilisateur (id INTEGER PRIMARY KEY)');
-        $db->exec('CREATE TABLE statut_pret (id INTEGER PRIMARY KEY, nom TEXT)');
-        $db->exec('CREATE TABLE pret (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            id_livre INTEGER NOT NULL,
-            id_utilisateur INTEGER NOT NULL,
-            id_bibliothecaire INTEGER,
-            date_retour_prevue TEXT NOT NULL,
-            id_statut INTEGER NOT NULL
+
+        // Table minimale qui imite la vue v_prets (statut stocké "en_cours" en base)
+        $db->exec('CREATE TABLE v_prets (
+            id INTEGER PRIMARY KEY,
+            titre_livre TEXT,
+            nom_adherent TEXT,
+            prenom_adherent TEXT,
+            date_pret TEXT,
+            date_retour_prevue TEXT,
+            statut TEXT
         )');
-        $db->exec("INSERT INTO livre (id, nombre_exemplaires) VALUES (10, 2)");
-        $db->exec("INSERT INTO utilisateur (id) VALUES (3), (7)");
-        $db->exec("INSERT INTO statut_pret (id, nom) VALUES (1, 'en_cours')");
+        $db->exec("INSERT INTO v_prets VALUES
+            (1, 'Livre A', 'Rakoto', 'Marie', '2026-12-01', '2099-12-15', 'en_cours'),
+            (2, 'Livre B', 'Andria', 'Paul', '2026-12-02', '2099-12-16', 'en_cours'),
+            (3, 'Livre C', 'Rabe', 'Lala', '2026-11-01', '2026-11-15', 'rendu')");
 
-        $resultat = (new Pret($db))->creer(10, 3, 7);
+        $this->pret = new Pret($db);
+    }
 
-        self::assertTrue($resultat['succes']);
-        $statement = $db->query('SELECT id_livre, id_utilisateur, id_bibliothecaire FROM pret');
-        self::assertInstanceOf(\PDOStatement::class, $statement);
-        self::assertSame(
-            ['id_livre' => 10, 'id_utilisateur' => 3, 'id_bibliothecaire' => 7],
-            $statement->fetch(PDO::FETCH_ASSOC)
+    public function testFiltreEnCoursTrouveLesStatutsAvecUnderscore(): void
+    {
+        $this->assertSame(2, $this->pret->compter('', 'en cours'));
+        $this->assertCount(2, $this->pret->rechercher('', 'en cours'));
+    }
+
+    public function testFiltreRendu(): void
+    {
+        $this->assertSame(1, $this->pret->compter('', 'rendu'));
+    }
+
+    public function testSansFiltreRetourneTout(): void
+    {
+        $this->assertSame(3, $this->pret->compter());
+    }
+
+    public function testRechercheParNomCompletAdherent(): void
+    {
+        $this->assertSame(1, $this->pret->compter('Marie Rakoto'));
+        $this->assertCount(1, $this->pret->rechercher('Marie Rakoto'));
+    }
+
+    public function testSuggestionsContiennentTitresEtNomsCompletsSansDoublon(): void
+    {
+        $this->pret = $this->pretAvecDoublon();
+
+        $this->assertSame(
+            ['Livre A', 'Livre B', 'Marie Rakoto', 'Paul Andria'],
+            $this->pret->suggestionsRecherche()
         );
     }
 
-    public function testRetournerMarqueLePretRenduEtRefuseUnSecondRetour(): void
+    private function pretAvecDoublon(): Pret
     {
         $db = new PDO('sqlite::memory:');
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $db->exec('CREATE TABLE pret (
-            id INTEGER PRIMARY KEY,
-            id_statut INTEGER NOT NULL
-        )');
-        $db->exec('CREATE TABLE statut_pret (
-            id INTEGER PRIMARY KEY,
-            nom TEXT NOT NULL
-        )');
-        $db->exec("INSERT INTO statut_pret (id, nom) VALUES (1, 'en_cours'), (2, 'rendu')");
-        $db->exec('INSERT INTO pret (id, id_statut) VALUES (12, 1)');
+        $db->exec('CREATE TABLE v_prets (titre_livre TEXT, nom_adherent TEXT, prenom_adherent TEXT)');
+        $db->exec("INSERT INTO v_prets VALUES
+            ('Livre A', 'Rakoto', 'Marie'),
+            ('Livre A', 'Rakoto', 'Marie'),
+            ('Livre B', 'Andria', 'Paul')");
 
-        $pret = new Pret($db);
-
-        self::assertTrue($pret->retourner(12));
-        self::assertFalse($pret->retourner(12));
-        $statement = $db->query('SELECT s.nom FROM pret p INNER JOIN statut_pret s ON s.id = p.id_statut WHERE p.id = 12');
-        self::assertInstanceOf(\PDOStatement::class, $statement);
-        self::assertSame('rendu', $statement->fetchColumn());
+        return new Pret($db);
     }
 }

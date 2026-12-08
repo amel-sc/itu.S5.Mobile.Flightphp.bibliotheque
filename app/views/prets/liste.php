@@ -34,7 +34,14 @@ function lienTriPrets(string $colonne, string $libelle, string $tri, string $ord
 
         <div class="col-md-3">
             <input type="text" name="q" class="form-control" placeholder="Livre ou adhérent..."
+                list="suggestions_prets" autocomplete="off"
                 value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>">
+
+            <datalist id="suggestions_prets">
+                <?php foreach ($suggestions ?? [] as $suggestion) { ?>
+                    <option value="<?= htmlspecialchars($suggestion, ENT_QUOTES, 'UTF-8') ?>"></option>
+                <?php } ?>
+            </datalist>
         </div>
 
         <div class="col-md-3">
@@ -105,19 +112,21 @@ function lienTriPrets(string $colonne, string $libelle, string $tri, string $ord
 
                             <td>
                                 <?php
+                                // En base le statut est "en_cours" : on normalise en "en cours"
+                                $statutPret = strtolower(str_replace('_', ' ', (string) $pret['statut']));
                                 $badge = 'bg-secondary';
 
-                                if ($pret['statut'] === 'en cours') {
+                                if ($statutPret === 'en cours') {
                                     $badge = 'bg-primary';
-                                } elseif ($pret['statut'] === 'en retard') {
+                                } elseif ($statutPret === 'en retard') {
                                     $badge = 'bg-danger';
-                                } elseif ($pret['statut'] === 'rendu') {
+                                } elseif ($statutPret === 'rendu') {
                                     $badge = 'bg-success';
                                 }
                                 ?>
 
                                 <span class="badge <?= $badge ?>">
-                                    <?= htmlspecialchars($pret['statut'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?= htmlspecialchars($statutPret, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
 

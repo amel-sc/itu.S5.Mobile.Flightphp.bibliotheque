@@ -86,6 +86,7 @@ class PretController
         // Affichage
         $this->app->render('prets/liste', [
             'prets' => $prets,
+            'suggestions' => $this->pret->suggestionsRecherche(),
             'pagination' => $pagination,
             'recherche' => $recherche,
             'statut' => $statut,
