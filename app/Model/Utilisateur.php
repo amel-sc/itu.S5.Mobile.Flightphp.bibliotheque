@@ -14,7 +14,8 @@ class Utilisateur
     }
 
     // function to find utilisateur by id
-    function findById($id) {
+    function findById($id)
+    {
         $sql = "SELECT * FROM utilisateur WHERE id = ?";
         $stmt = $this->db->prepare($sql);
 
@@ -27,7 +28,8 @@ class Utilisateur
     }
 
     // function to create user
-    function new($data) {
+    function new($data)
+    {
         $sql = "INSERT INTO utilisateur (nom, prenom, email, mdp, id_role, id_langue) VALUES (?, ?, ?, ?, ?, ?)";
         $stmt = $this->db->prepare($sql);
 
@@ -60,14 +62,74 @@ class Utilisateur
     public function listerAdherents(): array
     {
         $sql = "SELECT u.id, u.nom, u.prenom, u.email
-        FROM utilisateur u
-        INNER JOIN role r ON r.id = u.id_role
-        WHERE LOWER(r.nom) = 'adherent'
-        ORDER BY u.nom ASC, u.prenom ASC";
+            FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role
+            WHERE LOWER(r.nom) = 'adherent'
+            AND u.deleted_at IS NULL
+            ORDER BY u.nom ASC, u.prenom ASC";
 
         $stmt = $this->db->query($sql);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    // Supprimer logiquement un adhérent
+    public function supprimer(int $id): array
+    {
+        // Vérifier que l'utilisateur est bien un adhérent
+        $sql = "SELECT COUNT(*)
+            FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role
+            WHERE u.id = :id
+            AND LOWER(r.nom) = 'adherent'
+            AND u.deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        if ((int) $stmt->fetchColumn() === 0) {
+            return [
+                'succes' => false,
+                'message' => 'Adhérent introuvable.'
+            ];
+        }
+
+        // Vérifier si l'adhérent possède des prêts en cours
+        $sql = "SELECT COUNT(*)
+            FROM pret p
+            INNER JOIN statut_pret sp ON sp.id = p.id_statut
+            WHERE p.id_utilisateur = :id
+            AND LOWER(TRIM(sp.nom)) IN ('en_cours', 'en cours')";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        if ((int) $stmt->fetchColumn() > 0) {
+            return [
+                'succes' => false,
+                'message' => 'Impossible de supprimer cet adhérent : il possède des prêts en cours.'
+            ];
+        }
+
+        // Effectuer la suppression logique
+        $sql = "UPDATE utilisateur
+            SET deleted_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+            AND deleted_at IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        if ($stmt->rowCount() > 0) {
+            return [
+                'succes' => true,
+                'message' => 'L’adhérent a été supprimé avec succès.'
+            ];
+        }
+
+        return [
+            'succes' => false,
+            'message' => 'La suppression de l’adhérent a échoué.'
+        ];
     }
 }
 ?>

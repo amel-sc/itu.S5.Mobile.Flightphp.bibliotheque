@@ -81,6 +81,7 @@ $router->group('', function (Router $router) use ($config, $app) {
     $router->get('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'edit']);
 
     $router->post('/gestion/livres/@id:[0-9]+/modifier', [LivreController::class, 'update']);
+    $router->post('/gestion/livres/@id:[0-9]+/supprimer', [LivreController::class, 'destroy']);
 
     // =====================================
 // GESTION DES PRÊTS
@@ -99,5 +100,8 @@ $router->group('', function (Router $router) use ($config, $app) {
 
     // Enregistrer le retour d'un livre
     $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
+
+
+    $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
 
 }, [SecurityHeadersMiddleware::class]);

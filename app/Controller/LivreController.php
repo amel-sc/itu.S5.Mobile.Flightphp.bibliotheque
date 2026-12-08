@@ -110,7 +110,8 @@ class LivreController
             'role' => 'admin',
             'livre' => $livre,
             'aDejaEmprunte' => $aDejaEmprunte,
-            'historiquePrets' => $historiquePrets
+            'historiquePrets' => $historiquePrets,
+            'nonce' => $this->app->get('csp_nonce')
         ]);
     }
 
@@ -288,4 +289,34 @@ class LivreController
         $this->app->redirect('/livres/' . $id);
     }
 
+    // Supprimer logiquement un livre
+    public function destroy(string $id): void
+    {
+        $id = (int) $id;
+
+        if ($id <= 0) {
+            $this->app->redirect('/livres');
+            return;
+        }
+
+        // Vérifier le rôle de l'utilisateur
+        // Valeur temporaire en attendant l'authentification
+        $role = 'admin';
+
+        if (!in_array($role, ['admin', 'bibliothecaire'], true)) {
+            $this->app->halt(403, 'Vous n’avez pas le droit de supprimer un livre.');
+            return;
+        }
+
+        // Appeler la suppression logique du modèle
+        $resultat = $this->livre->supprimer($id);
+
+        // Afficher le résultat
+        if ($resultat['succes']) {
+            $this->app->redirect('/livres');
+            return;
+        }
+
+        $this->app->halt(400, $resultat['message']);
+    }
 }
