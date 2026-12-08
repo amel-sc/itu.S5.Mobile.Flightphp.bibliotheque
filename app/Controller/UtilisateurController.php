@@ -25,6 +25,16 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to get form to modify profil
+    public function formMdp() {
+        $this->app->render('profil/formMdp', [
+            'titre' => 'Profil utilisateur',
+            'erreur' => FlashData::getFlash('erreur'),
+            'old' => FlashData::getOldInput(),
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
     // function to control for of profil
     public function formControl() {
         // get data sended

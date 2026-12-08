@@ -10,36 +10,41 @@
     <?php } ?>
 
     <form action="/profil/form" method="post">
-        <div class="mb-3">
-            <label for="nom" class="form-label">Nom</label>
-            <input type="text" class="form-control" id="nom" name="nom"
-                value="<?= $e($old['nom'] ?? $utilisateur['nom']) ?>" required>
+        <div class="mb-4">
+            <label for="old-pwd-input" class="form-label">Ancien mot de passe</label>
+            <div class="input-group">
+                <input type="password" class="form-control" id="old-pwd-input" name="oldMdp"
+                    autocomplete="current-password" required>
+                <button class="btn btn-outline-secondary toggle-pwd" type="button"
+                    data-cible="old-pwd-input">Afficher</button>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label for="prenom" class="form-label">Prénom</label>
-            <input type="text" class="form-control" id="prenom" name="prenom"
-                value="<?= $e($old['prenom'] ?? $utilisateur['prenom']) ?>" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="id_langue" class="form-label">Langue</label>
-
-            <?php $langueChoisie = (int) ($old['id_langue'] ?? $utilisateur['id_langue']); ?>
-
-            <select class="form-control" id="id_langue" name="id_langue" required>
-                <?php foreach ($langues as $langue) { ?>
-                    <option value="<?= $e($langue['id']) ?>"
-                        <?= (int) $langue['id'] === $langueChoisie ? 'selected' : '' ?>>
-                        <?= $e($langue['nom']) ?>
-                    </option>
-                <?php } ?>
-            </select>
+        <div class="mb-4">
+            <label for="new-pwd-input" class="form-label">Nouveau mot de passe</label>
+            <div class="input-group">
+                <input type="password" class="form-control" id="new-pwd-input" name="newMdp"
+                    autocomplete="new-password" required>
+                <button class="btn btn-outline-secondary toggle-pwd" type="button"
+                    data-cible="new-pwd-input">Afficher</button>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary">Enregistrer</button>
         <a href="/profil" class="btn btn-outline-secondary">Annuler</a>
     </form>
 </div>
+
+<script nonce="<?= $e($nonce ?? '') ?>">
+document.querySelectorAll('.toggle-pwd').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+        const input = document.getElementById(bouton.dataset.cible);
+        const cache = input.type === 'password';
+
+        input.type = cache ? 'text' : 'password';
+        bouton.textContent = cache ? 'Cacher' : 'Afficher';
+    });
+});
+</script>
 
 <?php require __DIR__ . '/../layouts/html-foot.php' ?>
