@@ -38,6 +38,7 @@ class UtilisateurController
             'nom' => (string) ($data['nom'] ?? ''),
             'prenom' => (string) ($data['prenom'] ?? ''),
             'langue' => (string) ($data['langue'] ?? ''),
+            'role' => (string) ($data['role'] ?? ''),
         ];
 
         // Champs obligatoires
@@ -46,6 +47,7 @@ class UtilisateurController
             || trim($old['nom']) === ''
             || trim($old['prenom']) === ''
             || $old['langue'] === ''
+            || $old['role'] === ''
             || !isset($data['mdp'])
         ) {
             $this->newUserError('Tous les champs sont obligatoires.', $old);
@@ -69,21 +71,24 @@ class UtilisateurController
             return;
         }
 
+        // role existante
+        if (!$this->role->findById($old['role'])) {
+            $this->newUserError("Une erreur s'est produite lors de l'inscription.", $old);
+            return;
+        }
+
         // Longueur du mot de passe
         if (strlen((string) $data['mdp']) < 8) {
             $this->newUserError('Le mot de passe doit contenir au moins 8 caractères.', $old);
             return;
         }
 
-        // Un nouvel inscrit est toujours adhérent (jamais un rôle choisi par le client)
-        $role = $this->role->findByNom(Auth::ROLE_ADHERENT);
-
         $this->utilisateur->new([
             'email' => $old['email'],
             'nom' => $old['nom'],
             'prenom' => $old['prenom'],
             'id_langue' => $old['langue'],
-            'id_role' => $role['id'],
+            'id_role' => $old['role'],
             'mdp' => $data['mdp']
         ]);
 
