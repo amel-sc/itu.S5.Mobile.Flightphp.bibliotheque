@@ -25,12 +25,65 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to update password
+    public function formMdpControl() {
+        // get data sended
+        $data = $this->app->request()->data->getData();
+
+        $user = $this->utilisateur->findById(isset($_SESSION['id_user']));
+
+        // verify if user exsit
+        if (!$user) {
+            $this->app->redirect('/connexion');
+            return;
+        }
+
+        $old = [
+            'oldMdp' => (string) ($data['oldMdp'] ?? ''),
+            'newMdp' => (string) ($data['newMdp'] ?? ''),
+        ];
+
+        // champs obligatoire
+        if (
+            trim($old['oldMdp']) === ''
+            || trim($old['newMdp']) === ''
+        ) { 
+            FlashData::setFlash('erreur', 'Formulaire invalide');
+            $this->app->redirect('/profil/form/mdp');
+            return;
+        }
+
+        // verify length of new mdp
+        if (strlen((string) $old['newMdp']) < 8) {
+            FlashData::setFlash('erreur', 'Le mot de passe doit contenir au moins 8 caractères.');
+            $this->app->redirect('/profil/form/mdp');
+            return;
+        }
+
+        // verify if mdp is correct
+        if (!password_verify($old['oldMdp'], $user['mdp'])) {
+            FlashData::setFlash('erreur', 'Ancien mot de passe incorrect.');
+            $this->app->redirect('/profil/form/mdp');
+            return;
+        }
+
+        $dataModif = [
+            'id' => $user['id'],
+            'mdp' => $old['newMdp']
+        ];
+
+        $this->utilisateur->updateMdp($dataModif);
+
+        FlashData::setFlash('succes', 'Mot de passe modifier avec succès');
+        $this->app->redirect('/profil/form/mdp');
+    }
+
     // function to get form to modify profil
     public function formMdp() {
         $this->app->render('profil/formMdp', [
             'titre' => 'Profil utilisateur',
             'erreur' => FlashData::getFlash('erreur'),
-            'old' => FlashData::getOldInput(),
+            'succes' => FlashData::getFlash('succes'),
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }
@@ -40,19 +93,17 @@ class UtilisateurController
         // get data sended
         $data = $this->app->request()->data->getData();
 
-        // find utilisateur in session
-        if (!isset($_SESSION['id_user'])) {
-            FlashData::setFlash('erreur', 'Erreur lors de la modification du profil');
-            FlashData::setOldInput($old);
-            $this->app->redirect('/profil/form');
-            return;
-        }
-
         $old = [
             'nom' => (string) ($data['nom'] ?? ''),
             'prenom' => (string) ($data['prenom'] ?? ''),
             'id_langue' => (string) ($data['id_langue'] ?? ''),
         ];
+
+        // find utilisateur in session
+        if (!isset($_SESSION['id_user'])) {
+            $this->app->redirect('/connexion');
+            return;
+        }
 
         // champs obligatoire
         if (
