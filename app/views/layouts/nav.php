@@ -18,7 +18,8 @@ $menus = [
         'Catalogue' => '/catalogue',
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
-        'Profil' => '/profil'
+        'Profil' => '/profil',
+        'Deconnexion' => '/deconnexion'
     ],
 
     'bibliothecaire' => [
@@ -27,7 +28,8 @@ $menus = [
         'Adhérents' => '/adherents',
         'Prêts' => '/prets',
         'Tableau de bord' => '/dashboard',
-        'Profil' => '/profil'
+        'Profil' => '/profil',
+        'Deconnexion' => '/deconnexion'
     ],
 
     'admin' => [
@@ -37,7 +39,8 @@ $menus = [
         'Prêts' => '/prets',
         'Tableau de bord' => '/dashboard',
         'Comptes' => '/comptes',
-        'Profil' => '/profil'
+        'Profil' => '/profil',
+        'Deconnexion' => '/deconnexion'
     ]
 ];
 
@@ -54,10 +57,19 @@ $liens = $menus[$role] ?? $menus['visiteur'];
 
             <?php foreach ($liens as $nom => $url) { ?>
                 <li class="nav-item">
-                    <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-                        class="nav-link text-white <?= $pageActuelle === $url ? 'active' : '' ?>">
-                        <?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>
-                    </a>
+                    <?php if ($url === '/deconnexion') { ?>
+                        <form action="<?= $url ?>" method="post">
+                            <button type="submit"
+                                class="nav-link text-white <?= $pageActuelle === $url ? 'active' : '' ?>">
+                                <?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>
+                            </button>
+                        </form>
+                    <?php } else { ?>
+                        <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
+                            class="nav-link text-white <?= $pageActuelle === $url ? 'active' : '' ?>">
+                            <?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                    <?php } ?>
                 </li>
             <?php } ?>
 

@@ -11,6 +11,23 @@
     border-radius: 6px;
 }
 
+.sidebar .nav-item form {
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar a.nav-link,
+.sidebar button.nav-link {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 8px 16px;
+    border: 0;
+    font: inherit;
+    line-height: 1.5;
+    text-align: left;
+}
+
 .sidebar .nav-link:hover {
     background-color: #495057;
 }
