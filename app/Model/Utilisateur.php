@@ -15,11 +15,13 @@ class Utilisateur
 
     // function to delete user (update deleted_at to date)
     function deleteById($id) {
-        $sql = "DELETE FROM utilisateur WHERE id = ?";
+        $sql = "UPDATE utilisateur SET deleted_at = ? WHERE id = ?";
+
+        $maintenant = date('Y-m-d H:i:s'); // ex. 2026-12-08 14:30:00
 
         $stmt = $this->db->prepare($sql);
 
-        $stmt->execute([$id]);
+        $stmt->execute([$maintenant, $id]);
 
         return $stmt->rowCount();
     }
