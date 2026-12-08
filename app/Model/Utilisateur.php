@@ -13,6 +13,19 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to update utilisateur pass<ord
+    function updateMdp($data) {
+        $sql = "
+            UPDATE utilisateur SET mdp = ? WHERE id = ?
+        ";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([$data['mdp'], $data['id']]);
+
+        return $stmt->rowCount();
+    }
+
     // function to update profil user info
     function updateProfil($data) {
         $sql = "

@@ -9,7 +9,7 @@
         <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
     <?php } ?>
 
-    <form action="/profil/form" method="post">
+    <form action="/profil/form/mdp" method="post">
         <div class="mb-4">
             <label for="old-pwd-input" class="form-label">Ancien mot de passe</label>
             <div class="input-group">
