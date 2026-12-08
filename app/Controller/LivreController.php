@@ -8,7 +8,9 @@ use App\Helpers\Pagination;
 use flight\Engine;
 use App\Model\Auteur;
 use App\Helpers\Validator;
+use App\Utils\Auth;
 use App\Utils\FlashData;
+use App\Model\Pret;
 
 class LivreController
 {
@@ -16,17 +18,23 @@ class LivreController
     private Livre $livre;
     private Genre $genre;
     private Auteur $auteur;
+    private Pret $pret;
+    private Auth $auth;
 
     public function __construct(
         Engine $app,
         Livre $livre,
         Genre $genre,
-        Auteur $auteur
+        Auteur $auteur,
+        Pret $pret,
+        Auth $auth
     ) {
         $this->app = $app;
         $this->livre = $livre;
         $this->genre = $genre;
         $this->auteur = $auteur;
+        $this->pret = $pret;
+        $this->auth = $auth;
     }
 
     // Afficher la liste des livres
@@ -71,7 +79,6 @@ class LivreController
 
         $this->app->render('livres/liste', [
             'titre' => 'Catalogue des livres',
-            'role' => 'visiteur',
             'livres' => $livres,
             'genres' => $this->genre->getAll(),
             'pagination' => $pagination,
@@ -85,6 +92,8 @@ class LivreController
     // Afficher les détails d'un livre
     public function show(string $id): void
     {
+        $id = (int) $id;
+
         $livre = $this->livre->trouver($id);
 
         if ($livre === null) {
@@ -92,12 +101,19 @@ class LivreController
             return;
         }
 
-        $historiquePrets = $this->livre->historiquePrets($id);
+        // Prêt en cours de l'utilisateur connecté sur ce livre (adhérent)
+        $aDejaEmprunte = $this->auth->estConnecte()
+            && $this->pret->aDejaEmprunte($id, $this->auth->id());
+
+        // L'historique contient les noms des adhérents : réservé à la gestion
+        $historiquePrets = $this->auth->peutGerer()
+            ? $this->livre->historiquePrets($id)
+            : [];
 
         $this->app->render('livres/detail', [
             'titre' => $livre['titre'],
-            'role' => 'admin',
             'livre' => $livre,
+            'aDejaEmprunte' => $aDejaEmprunte,
             'historiquePrets' => $historiquePrets
         ]);
     }
@@ -112,7 +128,6 @@ class LivreController
     {
         $this->app->render('livres/formulaire', [
             'titre' => 'Ajouter un livre',
-            'role' => 'visiteur',
             'mode' => 'ajouter',
             'action' => '/gestion/livres/nouveau',
             'donnees' => [
@@ -139,7 +154,6 @@ class LivreController
 
             $this->app->render('livres/formulaire', [
                 'titre' => 'Ajouter un livre',
-                'role' => 'visiteur',
                 'mode' => 'ajouter',
                 'action' => '/gestion/livres/nouveau',
                 'donnees' => $donnees,
@@ -173,7 +187,6 @@ class LivreController
         if (count($erreurs) > 0) {
             $this->app->render('livres/formulaire', [
                 'titre' => 'Ajouter un livre',
-                'role' => 'visiteur',
                 'mode' => 'ajouter',
                 'action' => '/gestion/livres/nouveau',
                 'donnees' => $donnees,
@@ -192,7 +205,6 @@ class LivreController
         // Afficher le formulaire sans redirection
         $this->app->render('livres/formulaire', [
             'titre' => 'Ajouter un livre',
-            'role' => 'visiteur',
             'mode' => 'ajouter',
             'action' => '/gestion/livres/nouveau',
             'donnees' => [
@@ -218,7 +230,6 @@ class LivreController
 
         $this->app->render('livres/formulaire', [
             'titre' => 'Modifier un livre',
-            'role' => 'visiteur',
             'mode' => 'modifier',
             'action' => '/gestion/livres/' . $id . '/modifier',
             'donnees' => $livre,
@@ -260,7 +271,6 @@ class LivreController
         if (count($erreurs) > 0) {
             $this->app->render('livres/formulaire', [
                 'titre' => 'Modifier un livre',
-                'role' => 'visiteur',
                 'mode' => 'modifier',
                 'action' => '/gestion/livres/' . $id . '/modifier',
                 'donnees' => $donnees,
@@ -276,4 +286,27 @@ class LivreController
         $this->app->redirect('/livres/' . $id);
     }
 
+    // Supprimer logiquement un livre
+    public function destroy(string $id): void
+    {
+        $id = (int) $id;
+
+        if ($id <= 0) {
+            $this->app->redirect('/livres');
+            return;
+        }
+
+        // Le rôle (bibliothécaire / admin) est vérifié par GestionMiddleware
+
+        // Appeler la suppression logique du modèle
+        $resultat = $this->livre->supprimer($id);
+
+        // Afficher le résultat
+        if ($resultat['succes']) {
+            $this->app->redirect('/livres');
+            return;
+        }
+
+        $this->app->halt(400, $resultat['message']);
+    }
 }

@@ -1,8 +1,8 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
 <?php
+// Gestion (modifier, supprimer, prêter, historique) : bibliothécaire et admin
 $peutGerer = in_array($role, ['admin', 'bibliothecaire'], true);
-$peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 ?>
 
 <div class="container-fluid">
@@ -27,20 +27,25 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
                 Modifier
             </a>
 
-            <form method="POST" action="/gestion/livres/<?= $livre['id'] ?>/supprimer"
-                onsubmit="return confirm('Voulez-vous vraiment supprimer ce livre ?');">
-                <button type="submit" class="btn btn-danger">
-                    Supprimer
-                </button>
-            </form>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalConfirmation"
+                data-action="/gestion/livres/<?= (int) $livre['id'] ?>/supprimer"
+                data-titre="<?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>">
+                Supprimer
+            </button>
 
         <?php } ?>
 
-        <?php if ($peutPreter && $livre['exemplaires_disponibles'] > 0) { ?>
+        <?php if ($peutGerer && $livre['exemplaires_disponibles'] > 0) { ?>
 
-            <a href="/gestion/prets/nouveau?livre=<?= $livre['id'] ?>" class="btn btn-success">
-                Prêter
+            <a href="/prets/nouveau?livre=<?= (int) $livre['id'] ?>" class="btn btn-success">
+                Enregistrer un prêt
             </a>
+
+        <?php } ?>
+
+        <?php if ($aDejaEmprunte) { ?>
+
+            <span class="badge text-bg-info align-self-center">Vous empruntez déjà ce livre</span>
 
         <?php } ?>
 
@@ -113,8 +118,8 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
 
     </div>
 
-    <!-- Historique des prêts : réservé aux utilisateurs connectés -->
-    <?php if ($role !== 'visiteur') { ?>
+    <!-- Historique des prêts (noms des adhérents) : réservé à la gestion -->
+    <?php if ($peutGerer) { ?>
 
         <div class="card mb-4">
 
@@ -201,5 +206,23 @@ $peutPreter = in_array($role, ['admin', 'bibliothecaire', 'adherent'], true);
     <?php } ?>
 
 </div>
+
+<?php require __DIR__ . '/../layouts/modal_confirmation.php'; ?>
+
+<script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>">
+    const modalConfirmation = document.getElementById('modalConfirmation');
+
+    modalConfirmation.addEventListener('show.bs.modal', function (event) {
+        const bouton = event.relatedTarget;
+
+        const action = bouton.getAttribute('data-action');
+        const titre = bouton.getAttribute('data-titre');
+
+        document.getElementById('formConfirmation').action = action;
+
+        document.getElementById('modalConfirmationMessage').textContent =
+            'Voulez-vous vraiment supprimer « ' + titre + ' » ?';
+    });
+</script>
 
 <?php require __DIR__ . '/../layouts/html-foot.php'; ?>

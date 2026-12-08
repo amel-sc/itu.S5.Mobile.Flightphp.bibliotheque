@@ -1,0 +1,3 @@
+- maintenant synchronise la gestion des roles , autorisation et authentification dans le projet 
+- fais aussi le design du projet
+- ecrit dans un .md ce que tu a fais 
