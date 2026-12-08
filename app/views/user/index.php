@@ -62,9 +62,11 @@
                                     <a href="/user/<?= $e($utilisateur['id']) ?>" class="btn btn-sm btn-outline-primary">
                                         Détails
                                     </a>
-                                    <a href="#" class="btn btn-sm btn-outline-danger">
-                                        Supprimer
-                                    </a>
+                                    <form id="formConfirmation" action="/user/<?= $e($utilisateur['id']) ?>/delete" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Supprimer
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
 
