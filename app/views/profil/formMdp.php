@@ -9,7 +9,7 @@
         <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
     <?php } ?>
     <?php if (!empty($succes)) { ?>
-        <div class="alert alert-danger" role="alert"><?= $e($succes) ?></div>
+        <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
     <?php } ?>
 
     <form action="/profil/form/mdp" method="post">

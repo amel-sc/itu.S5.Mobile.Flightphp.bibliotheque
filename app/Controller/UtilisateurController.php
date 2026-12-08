@@ -69,7 +69,7 @@ class UtilisateurController
 
         $dataModif = [
             'id' => $user['id'],
-            'mdp' => $old['newMdp']
+            'mdp' => password_hash($old['newMdp'], PASSWORD_DEFAULT),
         ];
 
         $this->utilisateur->updateMdp($dataModif);
