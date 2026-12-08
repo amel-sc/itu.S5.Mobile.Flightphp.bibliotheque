@@ -13,6 +13,18 @@ class Utilisateur
         $this->db = $db;
     }
 
+    // function to findAll utilisateur
+    function findAll() {
+        $sql = "SELECT * FROM utilisateur";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $users; 
+    }
+
     // function to update utilisateur pass<ord
     function updateMdp($data) {
         $sql = "
