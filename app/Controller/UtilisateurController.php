@@ -25,6 +25,14 @@ class UtilisateurController
         $this->langue = $langue;
     }
 
+    // function to show page to show list of utilisateur
+    public function users() {
+        $this->app->render('user/index', [
+            'titre' => 'User - Liste',
+            'nonce' => $this->app->get('csp_nonce')
+        ]);
+    }
+
     // function to update password
     public function formMdpControl() {
         // get data sended

@@ -111,16 +111,16 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/prets/nouveau', [PretController::class, 'store']);
         $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
 
-        // Adhérents
-        $router->get('/adherent', [AdherentController::class, 'index']);
-    }, [GestionMiddleware::class]);
-
+        }, [GestionMiddleware::class]);
+        
     // =====================================
     // ADMIN
     // =====================================
-
+        
     $router->group('', function (Router $router) {
-        $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
+        // Adhérents
+        $router->get('/user', [UtilisateurController::class, 'index']);
+        // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
     }, [AdminMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);
