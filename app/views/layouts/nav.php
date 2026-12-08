@@ -51,7 +51,7 @@ $liens = $menus[$role] ?? $menus['visiteur'];
 
     <aside class="sidebar bg-dark text-white p-3">
 
-        <h4 class="text-center mb-4">Bibliothèque</h4>
+        <h4 class="mb-4">Bibliothèque</h4>
 
         <ul class="nav nav-pills flex-column gap-2">
 

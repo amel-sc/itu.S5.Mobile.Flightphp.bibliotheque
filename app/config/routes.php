@@ -45,6 +45,7 @@ $router->group('', function (Router $router) use ($config, $app) {
         // utilisateur
         $router->group('/profil', function (Router $router) { 
             $router->get('', [UtilisateurController::class, 'index']);
+            $router->get('/form', [UtilisateurController::class, 'form']);
         });
     }, [AuthMiddleware::class]);
 
