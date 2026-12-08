@@ -2,12 +2,12 @@
 
 namespace App\Controller;
 
+use App\Utils\Auth;
 use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use App\Model\Langue;
 use App\Model\Role;
 use flight\Engine;
-use PDO;
 
 class AuthController
 {
@@ -15,164 +15,167 @@ class AuthController
     private Utilisateur $utilisateur;
     private Langue $langue;
     private Role $role;
+    private Auth $auth;
 
     public function __construct(
-        Engine $app, 
+        Engine $app,
         Utilisateur $utilisateur,
         Langue $langue,
         Role $role,
-    )
-    {
+        Auth $auth
+    ) {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
         $this->role = $role;
+        $this->auth = $auth;
     }
 
-    // function to disconnect 
-    public function deconnexion() {
-        // Vider les données de session
-        $_SESSION = [];
+    // Déconnexion
+    public function deconnexion(): void
+    {
+        $this->auth->deconnecter();
 
-        // Détruire la session
-        session_destroy();
-
-        // Rediriger vers la connexion
         $this->app->redirect('/connexion');
     }
 
-    // function to control connexion
-    public function inscription() {
-        // get data from post
-        $request = $this->app->request();
-        $data = $request->data->getData();
-
-        // verify if data sended are empty
-        if (
-            !isset($data['email']) || 
-            !isset($data['nom']) || 
-            !isset($data['prenom']) || 
-            !isset($data['langue']) || 
-            !isset($data['mdp'])
-        ) {
-            FlashData::setFlash("inscription-error", "Une erreur s'est produite lors de l'inscription");
-            FlashData::setOldInput($old);
-
-            $this->app->redirect('/inscription');
-            return;
-        }
+    // Traitement du formulaire d'inscription
+    public function inscription(): void
+    {
+        $data = $this->app->request()->data->getData();
 
         $old = [
-            'email' => $data['email'],
-            'nom' => $data['nom'],
-            'prenom' => $data['prenom'],
-            'langue' => $data['langue'],
+            'email' => (string) ($data['email'] ?? ''),
+            'nom' => (string) ($data['nom'] ?? ''),
+            'prenom' => (string) ($data['prenom'] ?? ''),
+            'langue' => (string) ($data['langue'] ?? ''),
         ];
 
-        // verify if email already exist
-        $user = $this->utilisateur->findByEmail($data['email']);
-        if ($user) {
-            FlashData::setFlash("inscription-error", "Email est déjà associé à un compte");
-            FlashData::setOldInput($old);
-
-            $this->app->redirect('/inscription');
+        // Champs obligatoires
+        if (
+            trim($old['email']) === ''
+            || trim($old['nom']) === ''
+            || trim($old['prenom']) === ''
+            || $old['langue'] === ''
+            || !isset($data['mdp'])
+        ) {
+            $this->erreurInscription('Tous les champs sont obligatoires.', $old);
             return;
         }
 
-        // verify if langue exist
-        if (!$this->langue->findById($data['langue'])) {
-            FlashData::setFlash("inscription-error", "Une erreur s'est produite lors de l'inscription");
-            FlashData::setOldInput($old);
-
-            $this->app->redirect('/inscription');
+        if (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $this->erreurInscription('Adresse email invalide.', $old);
             return;
         }
 
-        // verify passwords length
-        if (strlen($data['mdp']) < 8) {
-            FlashData::setFlash("inscription-error", "Mot de passe trop court");
-            FlashData::setOldInput($old);
-
-            $this->app->redirect('/inscription');
+        // Email déjà utilisé
+        if ($this->utilisateur->findByEmail($old['email'])) {
+            $this->erreurInscription('Cet email est déjà associé à un compte.', $old);
             return;
         }
 
-        // find role for adherent
-        $role = $this->role->findByNom("adherent");
+        // Langue existante
+        if (!$this->langue->findById($old['langue'])) {
+            $this->erreurInscription("Une erreur s'est produite lors de l'inscription.", $old);
+            return;
+        }
 
-        // data for insertion
-        $new = [
-            'email' => $data['email'],
-            'nom' => $data['nom'],
-            'prenom' => $data['prenom'],
-            'id_langue' => $data['langue'],
+        // Longueur du mot de passe
+        if (strlen((string) $data['mdp']) < 8) {
+            $this->erreurInscription('Le mot de passe doit contenir au moins 8 caractères.', $old);
+            return;
+        }
+
+        // Un nouvel inscrit est toujours adhérent (jamais un rôle choisi par le client)
+        $role = $this->role->findByNom(Auth::ROLE_ADHERENT);
+
+        $this->utilisateur->new([
+            'email' => $old['email'],
+            'nom' => $old['nom'],
+            'prenom' => $old['prenom'],
+            'id_langue' => $old['langue'],
             'id_role' => $role['id'],
             'mdp' => $data['mdp']
-        ];
+        ]);
 
-        $this->utilisateur->new($new);
+        FlashData::setFlash('connexion-succes', 'Compte créé : vous pouvez vous connecter.');
 
         $this->app->redirect('/connexion');
     }
 
-    // funciton to get page inscription
-    public function afficherInscription()
+    // Page d'inscription
+    public function afficherInscription(): void
     {
-        $langues = $this->langue->findAll();
+        if ($this->auth->estConnecte()) {
+            $this->app->redirect('/home');
+            return;
+        }
 
         $this->app->render('auth/inscription', [
             'titre' => 'Inscription',
-            'langues' => $langues,
-            'erreur' => FlashData::getFlash("inscription-error"),
+            'langues' => $this->langue->findAll(),
+            'erreur' => FlashData::getFlash('inscription-error'),
             'old' => FlashData::getOldInput(),
-            'nonce' => $this->app->get('csp_nonce')
         ]);
     }
 
-    // function to ccontrol connexion
-    public function connexion() {
-        // get data from post
-        $request = $this->app->request();
-        $data = $request->data->getData();
+    // Traitement du formulaire de connexion
+    public function connexion(): void
+    {
+        $data = $this->app->request()->data->getData();
 
-        // verify if value sended are empty
-        if (!isset($data['email']) || !isset($data['mdp'])) {
-            FlashData::setFlash("connexion-error", "Email ou mot de passe incorrect");
-            FlashData::setOldInput($old);
+        $email = (string) ($data['email'] ?? '');
+        $mdp = (string) ($data['mdp'] ?? '');
 
-            $this->app->redirect('/connexion');
-            return;
-        }
-        
-        $old = [
-            'email' => $data['email'],
-        ];
+        $user = $email !== '' ? $this->utilisateur->findByEmail($email) : false;
 
-        // find utilisateur by email
-        $user = $this->utilisateur->findByEmail($data['email']);
-
-        if (!$user || !password_verify($data['mdp'], $user['mdp'])) {
-            FlashData::setFlash("connexion-error", "Email ou mot de passe incorrect");
-            FlashData::setOldInput($old);
+        // Même message dans tous les cas : on ne révèle pas si l'email existe
+        if (
+            !$user
+            || !empty($user['deleted_at'])
+            || !password_verify($mdp, (string) $user['mdp'])
+        ) {
+            FlashData::setFlash('connexion-error', 'Email ou mot de passe incorrect.');
+            FlashData::setOldInput(['email' => $email]);
 
             $this->app->redirect('/connexion');
             return;
         }
 
-        // save user id in sessino
+        $this->auth->connecter($user);
+        // save user id in session
         $_SESSION['id_user'] = $user['id'];
+        // find role by id
+        $role = $this->role->findById($user['id_role']);
+        $_SESSION['role_user'] = $role['nom'];
 
         $this->app->redirect('/home');
     }
 
-    // function to show page connexion
-    public function afficherConnexion()
+    // Page de connexion
+    public function afficherConnexion(): void
     {
+        if ($this->auth->estConnecte()) {
+            $this->app->redirect('/home');
+            return;
+        }
+
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
-            'erreur' => FlashData::getFlash("connexion-error"),
+            'erreur' => FlashData::getFlash('connexion-error'),
+            'succes' => FlashData::getFlash('connexion-succes'),
             'old' => FlashData::getOldInput(),
-            'nonce' => $this->app->get('csp_nonce')
         ]);
+    }
+
+    /**
+     * @param array<string, string> $old
+     */
+    private function erreurInscription(string $message, array $old): void
+    {
+        FlashData::setFlash('inscription-error', $message);
+        FlashData::setOldInput($old);
+
+        $this->app->redirect('/inscription');
     }
 }

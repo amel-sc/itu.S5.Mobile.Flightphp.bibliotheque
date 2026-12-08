@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS pret (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_livre INTEGER NOT NULL,
     id_utilisateur INTEGER NOT NULL,
-    id_bibliothecaire INTEGER NOT NULL,
+    id_bibliothecaire INTEGER,
     date_pret TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_retour_prevue TEXT NOT NULL,
     id_statut INTEGER NOT NULL,
@@ -203,3 +203,32 @@ FROM
     livre l
     INNER JOIN auteur a ON a.id = l.id_auteur
     INNER JOIN genre g ON g.id = l.id_genre;
+
+-- =========================================
+-- 14. VUE : PRETS
+-- =========================================
+DROP VIEW IF EXISTS v_prets;
+
+CREATE VIEW v_prets AS
+SELECT
+    p.id,
+    p.id_livre,
+    p.id_utilisateur,
+    p.id_bibliothecaire,
+    p.date_pret,
+    p.date_retour_prevue,
+    p.id_statut,
+    l.titre AS titre_livre,
+    l.isbn,
+    u.nom AS nom_adherent,
+    u.prenom AS prenom_adherent,
+    u.email AS email_adherent,
+    b.nom AS nom_bibliothecaire,
+    b.prenom AS prenom_bibliothecaire,
+    sp.nom AS statut
+FROM
+    pret p
+    INNER JOIN livre l ON l.id = p.id_livre
+    INNER JOIN utilisateur u ON u.id = p.id_utilisateur
+    LEFT JOIN utilisateur b ON b.id = p.id_bibliothecaire
+    INNER JOIN statut_pret sp ON sp.id = p.id_statut;

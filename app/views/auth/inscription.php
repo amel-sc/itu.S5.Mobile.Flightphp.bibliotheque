@@ -1,67 +1,68 @@
-<!DOCTYPE html>
-<html lang="fr">
+<?php require __DIR__ . '/../layouts/auth-head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<h1 class="mb-1">Créer un compte</h1>
+<p class="text-secondary mb-4">Inscrivez-vous comme adhérent pour emprunter des livres.</p>
 
-    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
+<?php if (!empty($erreur)) { ?>
+    <div class="alert alert-danger" role="alert">
+        <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
 
-    <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
-    <!-- <link rel="stylesheet" href="/assets/bootstrap/css/app.css"> -->
-</head>
-
-<body>
-
-<div class="container">
-    
-    <h1>Inscription</h1>
-
-    <?php if (isset($erreur)) { ?>
-        <div class="alert theme-danger mb-3" role="alert">
-            <p><?= $erreur ?></p>
+<form action="/inscription" method="post" class="form-inline">
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label for="prenom" class="form-label">Prénom</label>
+            <input type="text" class="form-control" id="prenom" name="prenom" autocomplete="given-name"
+                value="<?= htmlspecialchars((string) ($old['prenom'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                placeholder="Jeanne" required>
         </div>
-    <?php } ?>
-
-    <form action="/inscription" method="post">
-        <div class="form-field mb-3">
+        <div class="col-sm-6">
             <label for="nom" class="form-label">Nom</label>
-            <input type="nom" class="form-control" id="nom" name="nom" value="<?= $old['nom'] ?? '' ?>" placeholder="Jane">
+            <input type="text" class="form-control" id="nom" name="nom" autocomplete="family-name"
+                value="<?= htmlspecialchars((string) ($old['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                placeholder="Rakoto" required>
         </div>
-        <div class="form-field mb-3">
-            <label for="prenom" class="form-label">Prenom</label>
-            <input type="prenom" class="form-control" id="prenom" name="prenom" value="<?= $old['prenom'] ?? '' ?>" placeholder="Doe">
-        </div>
-        <div class="form-field mb-3">
-            <label for="langue" class="form-label">Langue</label>
-            <select class="form-control" name="langue" id="langue">
-                <?php foreach($langues as $langue) { ?>
-                    <option value="<?= $langue['id'] ?>" <?= ($old['langue'] ?? null) == $langue['id'] ? 'selected' : '' ?>><?= $langue['nom'] ?></option>
-                <?php } ?>
-            </select>
-        </div>
-        <div class="form-field mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" value="<?= $old['email'] ?? '' ?>" placeholder="name@example.com">
-        </div>
-        <div class="form-field mb-3">
-            <label for="pwd-input" class="form-label">Mot de passe</label>
-            <div class="input-group">
-                <input type="password" class="form-control" id="pwd-input" name="mdp">
-                <button id="pwd-btn" class="btn-outline theme-secondary input-group-btn" type="button">Afficher</button>
-            </div>
-        </div>
-        <div class="d-grid gap-2 mb-3">
-            <button class="btn-solid theme-primary" type="submit">S'inscrire</button>
-        </div>
-        <p class="mb-3"><a class="hover:link-70" href="/connexion">Se connecter</a></p>
-    </form>
-</div>
+    </div>
 
-<script nonce="<?= htmlspecialchars($nonce) ?>" src="/assets/js/password.js"></script>
-<?php require __DIR__ . '/../layouts/html-foot.php' ?>
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" name="email" autocomplete="email"
+            value="<?= htmlspecialchars((string) ($old['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+            placeholder="nom@exemple.com" required>
+    </div>
 
-<script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <div class="mb-3">
+        <label for="langue" class="form-label">Langue</label>
+        <select class="form-select" name="langue" id="langue" required>
+            <?php foreach ($langues as $langue) { ?>
+                <option value="<?= (int) $langue['id'] ?>"
+                    <?= (string) ($old['langue'] ?? '') === (string) $langue['id'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars((string) $langue['nom'], ENT_QUOTES, 'UTF-8') ?>
+                </option>
+            <?php } ?>
+        </select>
+    </div>
 
-</body>
-</html>
+    <div class="mb-4">
+        <label for="pwd-input" class="form-label">Mot de passe</label>
+        <div class="input-group">
+            <input type="password" class="form-control" id="pwd-input" name="mdp" minlength="8"
+                autocomplete="new-password" required>
+            <button id="pwd-btn" class="btn btn-outline-secondary" type="button">Afficher</button>
+        </div>
+        <div class="form-text">8 caractères minimum.</div>
+    </div>
+
+    <div class="d-grid mb-3">
+        <button class="btn btn-primary btn-icone justify-content-center" type="submit">
+            <?= icone('inscription') ?> S'inscrire
+        </button>
+    </div>
+
+    <p class="text-center text-secondary mb-0">
+        Déjà inscrit ? <a href="/connexion">Se connecter</a>
+    </p>
+</form>
+
+<?php require __DIR__ . '/../layouts/auth-foot.php'; ?>

@@ -1,23 +1,43 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middleware;
 
+use App\Utils\Auth;
+use App\Utils\FlashData;
 use flight\Engine;
 
+/**
+ * Exige un utilisateur connecté (n'importe quel rôle).
+ * Sinon : redirection vers /connexion avec un message.
+ */
 class AuthMiddleware
 {
-    private Engine $app;
+    /** @var Engine */
+    protected Engine $app;
 
-    public function __construct(Engine $app)
+    protected Auth $auth;
+
+    /**
+     * @param Engine $app
+     */
+    public function __construct(Engine $app, Auth $auth)
     {
         $this->app = $app;
+        $this->auth = $auth;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function before(array $params): void
     {
-        if (empty($_SESSION['id_user'])) {
-            $this->app->redirect('/connexion');
-            exit;
+        if ($this->auth->estConnecte()) {
+            return;
         }
+        // halt() vide le corps, envoie les en-têtes (dont Location) et arrête la requête
+        $this->app->response()->header('Location', '/connexion');
+        $this->app->halt(303);
     }
 }
