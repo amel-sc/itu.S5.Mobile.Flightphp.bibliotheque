@@ -39,9 +39,7 @@ $champs = [
                     <dt class="col-sm-4"><?= $e($libelle) ?></dt>
                     <?php if ($valeur == null) { ?>
                         <dd class="col-sm-8">
-                            <a href="#" type="button" class="btn btn-primary">
-                                Vérifier l'email
-                            </a>
+                            <span class="text-danger fw-bold">Votre Email n'est pas encore vérifier</span>
                         </dd>
                     <?php } else { ?>
                         <dd class="col-sm-8"><?= $e($valeur) ?></dd>
