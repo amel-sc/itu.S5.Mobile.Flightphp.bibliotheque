@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Utils;
@@ -17,7 +16,9 @@ class DateUtils
         try {
             $dateTime = new \DateTimeImmutable($date);
 
-            return $dateTime->format('d/m/Y H:i:s');
+            return $dateTime
+                ->setTimezone(new \DateTimeZone('Indian/Antananarivo'))
+                ->format('d/m/Y H:i:s');
         } catch (\Exception $e) {
             return '';
         }

@@ -1,4 +1,7 @@
-<?php require __DIR__ . '/../layouts/html-head.php' ?>
+<?php
+use App\Utils\DateUtils; 
+require __DIR__ . '/../layouts/html-head.php' 
+?>
 
 <?php
 $e = fn ($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8'); 
@@ -10,8 +13,9 @@ $champs = [
     'Rôle' => $utilisateur['role'],
     'Langue' => $utilisateur['langue'],
     // CURRENT_TIMESTAMP de SQLite est en UTC
-    'Inscrit le' => date('d/m/Y', strtotime($utilisateur['date_creation'])),
-    'Email vérifier le' => $utilisateur['email_verified_at'] ? date('d/m/Y H:i:s', strtotime($utilisateur['email_verified_at'])) : null,
+    'Inscrit le' => DateUtils::afficher($utilisateur['date_creation']),
+
+    'Email vérifié le' => DateUtils::afficher($utilisateur['email_verified_at']),
 ];
 ?>
 
