@@ -511,8 +511,9 @@ FROM
 -- =====================================
 -- PRÊTS EN COURS (2)
 -- =====================================
-INSERT INTO
-    pret (
+INSERT
+    OR IGNORE INTO pret (
+        id,
         id_livre,
         id_utilisateur,
         email_emprunteur,
@@ -524,6 +525,7 @@ INSERT INTO
 VALUES
     (
         1,
+        1,
         3,
         (SELECT email FROM utilisateur WHERE id = 3),
         2,
@@ -532,6 +534,7 @@ VALUES
         1
     ),
     (
+        2,
         2,
         4,
         (SELECT email FROM utilisateur WHERE id = 4),
@@ -544,8 +547,9 @@ VALUES
 -- =====================================
 -- PRÊTS EN RETARD (3)
 -- =====================================
-INSERT INTO
-    pret (
+INSERT
+    OR IGNORE INTO pret (
+        id,
         id_livre,
         id_utilisateur,
         email_emprunteur,
@@ -557,6 +561,7 @@ INSERT INTO
 VALUES
     (
         3,
+        3,
         5,
         (SELECT email FROM utilisateur WHERE id = 5),
         2,
@@ -566,6 +571,7 @@ VALUES
     ),
     (
         4,
+        4,
         3,
         (SELECT email FROM utilisateur WHERE id = 3),
         2,
@@ -574,6 +580,7 @@ VALUES
         1
     ),
     (
+        5,
         5,
         4,
         (SELECT email FROM utilisateur WHERE id = 4),
@@ -586,8 +593,9 @@ VALUES
 -- =====================================
 -- PRÊTS RENDUS (5)
 -- =====================================
-INSERT INTO
-    pret (
+INSERT
+    OR IGNORE INTO pret (
+        id,
         id_livre,
         id_utilisateur,
         email_emprunteur,
@@ -598,6 +606,7 @@ INSERT INTO
     )
 VALUES
     (
+        6,
         1,
         5,
         (SELECT email FROM utilisateur WHERE id = 5),
@@ -607,6 +616,7 @@ VALUES
         2
     ),
     (
+        7,
         2,
         3,
         (SELECT email FROM utilisateur WHERE id = 3),
@@ -616,6 +626,7 @@ VALUES
         2
     ),
     (
+        8,
         3,
         4,
         (SELECT email FROM utilisateur WHERE id = 4),
@@ -625,6 +636,7 @@ VALUES
         2
     ),
     (
+        9,
         4,
         5,
         (SELECT email FROM utilisateur WHERE id = 5),
@@ -634,6 +646,7 @@ VALUES
         2
     ),
     (
+        10,
         5,
         3,
         (SELECT email FROM utilisateur WHERE id = 3),
@@ -646,8 +659,9 @@ VALUES
 -- =====================================
 -- PRÊT ANNULÉ (1)
 -- =====================================
-INSERT INTO
-    pret (
+INSERT
+    OR IGNORE INTO pret (
+        id,
         id_livre,
         id_utilisateur,
         email_emprunteur,
@@ -658,6 +672,7 @@ INSERT INTO
     )
 VALUES
     (
+        11,
         2,
         4,
         (SELECT email FROM utilisateur WHERE id = 4),
@@ -668,7 +683,75 @@ VALUES
     );
 
 -- =====================================
+-- HISTORIQUE DES PRÊTS
+-- Création de chaque prêt : ancien statut NULL -> en_cours (1),
+-- par le bibliothécaire, à la date du prêt
+-- =====================================
+INSERT INTO
+    historique_pret (
+        id_pret,
+        id_ancien_statut,
+        id_nouveau_statut,
+        id_utilisateur,
+        date_changement
+    )
+SELECT
+    p.id,
+    NULL,
+    1,
+    p.id_bibliothecaire,
+    p.date_pret
+FROM
+    pret p
+WHERE
+    NOT EXISTS (
+        SELECT
+            1
+        FROM
+            historique_pret h
+        WHERE
+            h.id_pret = p.id
+            AND h.id_ancien_statut IS NULL
+    );
+
+-- Prêts terminés : en_cours (1) -> rendu (2) à la date de retour prévue,
+-- en_cours (1) -> annule (3) le lendemain du prêt
+INSERT INTO
+    historique_pret (
+        id_pret,
+        id_ancien_statut,
+        id_nouveau_statut,
+        id_utilisateur,
+        date_changement
+    )
+SELECT
+    p.id,
+    1,
+    p.id_statut,
+    p.id_bibliothecaire,
+    CASE
+        p.id_statut
+        WHEN 2 THEN p.date_retour_prevue
+        ELSE date(p.date_pret, '+1 day')
+    END
+FROM
+    pret p
+WHERE
+    p.id_statut IN (2, 3)
+    AND NOT EXISTS (
+        SELECT
+            1
+        FROM
+            historique_pret h
+        WHERE
+            h.id_pret = p.id
+            AND h.id_nouveau_statut = p.id_statut
+    );
+
+-- =====================================
 -- TYPE TOKEN
 -- =====================================
-INSERT INTO type_token (nom) VALUES
-('reset-password');
+INSERT
+    OR IGNORE INTO type_token (id, nom)
+VALUES
+    (1, 'reset-password');

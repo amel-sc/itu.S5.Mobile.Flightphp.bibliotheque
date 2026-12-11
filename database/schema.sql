@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS token (
 );
 
 -- =========================================
--- 10. TABLE RESET PASSWORD REQUEST
+-- 10 bis. TABLE PASSWORD_RESET_REQUESTS
 -- =========================================
 CREATE TABLE IF NOT EXISTS password_reset_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -176,9 +176,7 @@ CREATE TABLE IF NOT EXISTS journal_action (
     id_cible INTEGER,
     details TEXT,
     date_action TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE
-    SET
-        NULL
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 
 -- Index pour l'écran /admin/journal (tri par date, filtres action / utilisateur)
