@@ -656,4 +656,4 @@ VALUES
 -- TYPE TOKEN
 -- =====================================
 INSERT INTO type_token (nom) VALUES
-('pwd-forget');
+('reset-password');

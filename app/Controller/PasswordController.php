@@ -35,7 +35,7 @@ class PasswordController
                 'Veuillez saisir votre adresse e-mail.'
             );
 
-            $this->app->redirect('/mot-de-passe-oublie');
+            $this->app->redirect('/password');
             return;
         }
 
@@ -49,7 +49,7 @@ class PasswordController
                     'Si un compte correspond à cette adresse, un lien de réinitialisation sera envoyé.'
                 );
 
-                $this->app->redirect('/mot-de-passe-oublie');
+                $this->app->redirect('/password');
                 return;
             }
 
@@ -73,7 +73,7 @@ class PasswordController
             // Enregistrer l'erreur dans les logs
             error_log($th->getMessage());
 
-            $this->app->redirect('/mot-de-passe-oublie');
+            $this->app->redirect('/password');
         }
     }
 
@@ -82,7 +82,8 @@ class PasswordController
     {
         $this->app->render('password/index', [
             'titre' => 'Réinitialiser Mot de passe - Bibliothèque',
-            'error' => FlashData::getFlash('password-error'),
+            'erreur' => FlashData::getFlash('password-error'),
+            'succes' => FlashData::getFlash('password-success'),
         ]);
     }
 }

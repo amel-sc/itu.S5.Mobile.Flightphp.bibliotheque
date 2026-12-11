@@ -49,13 +49,13 @@ class Token
         ";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['reset_password']);
+        $stmt->execute(['reset-password']);
 
         $type = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$type) {
             throw new \RuntimeException(
-                "Le type de token reset_password n'existe pas."
+                "Le type de token reset-password n'existe pas."
             );
         }
 

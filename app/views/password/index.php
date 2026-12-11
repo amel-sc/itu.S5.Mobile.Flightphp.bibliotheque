@@ -3,14 +3,18 @@
 <h1 class="mb-3">Réinitialiser le mot de passe</h1>
 
 <?php if (!empty($erreur)) { ?>
-    <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
+    <div class="alert alert-danger" role="alert"><?= $erreur ?></div>
+<?php } ?>
+
+<?php if (!empty($succes)) { ?>
+    <div class="alert alert-success" role="alert"><?= $succes ?></div>
 <?php } ?>
 
 <?php if (empty($link)) { ?>
     <form action="/password" method="post" class="form-large">
         <div class="mb-3">
-            <label for="nom" class="form-label">Email</label>
-            <input type="email" class="form-control" id="nom" name="nom" required>
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
         </div>
 
         <button type="submit" class="btn btn-primary">Demander une réinitialisation</button>
