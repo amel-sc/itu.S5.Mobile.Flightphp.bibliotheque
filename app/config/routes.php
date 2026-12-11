@@ -17,6 +17,7 @@
 
 use App\Controller\AdherentController;
 use App\Controller\AuditLogController;
+use App\Controller\CorbeilleController;
 use App\Controller\UtilisateurController;
 use App\Controller\PasswordController;
 use App\Controller\AuthController;
@@ -113,6 +114,11 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/prets/nouveau', [PretController::class, 'store']);
         $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
 
+        // Corbeille : écran + restauration d'un livre
+        // (utilisateurs et suppression définitive : groupe ADMIN ci-dessous)
+        $router->get('/corbeille', [CorbeilleController::class, 'index']);
+        $router->post('/corbeille/livres/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerLivre']);
+
     }, [GestionMiddleware::class]);
 
     // =====================================
@@ -131,6 +137,11 @@ $router->group('', function (Router $router) use ($app) {
 
         // Journal des actions (audit)
         $router->get('/admin/journal', [AuditLogController::class, 'index']);
+
+        // Corbeille : restauration d'un utilisateur, suppressions définitives
+        $router->post('/corbeille/utilisateurs/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerUtilisateur']);
+        $router->post('/corbeille/livres/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerLivre']);
+        $router->post('/corbeille/utilisateurs/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerUtilisateur']);
     }, [AdminMiddleware::class]);
 
     // =====================================
