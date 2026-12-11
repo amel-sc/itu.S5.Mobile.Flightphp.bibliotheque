@@ -15,6 +15,29 @@ class Token
         $this->db = $db;
     }
 
+    public function verifyToken(string $token): ?array
+    {
+        $tokenHash = hash('sha256', $token);
+
+        $sql = "
+            SELECT t.id, t.id_utilisateur
+            FROM token t
+            INNER JOIN type_token tt ON tt.id = t.id_type
+            WHERE t.token_hash = ?
+            AND tt.nom = 'reset_password'
+            AND t.expire_le > ?
+            AND t.utilise_le IS NULL
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            $tokenHash,
+            date('Y-m-d H:i:s')
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
     /**
      * Génère un token de réinitialisation par email.
      *

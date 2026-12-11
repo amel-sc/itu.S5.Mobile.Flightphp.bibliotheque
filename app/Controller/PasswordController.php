@@ -54,7 +54,7 @@ class PasswordController
             }
 
             // Construire le lien de réinitialisation
-            $link = 'http://localhost:8000/password?token='
+            $link = 'http://localhost:8000/password/form?token='
                 . urlencode($token);
 
             // Transmettre le lien à la vue
