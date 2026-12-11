@@ -129,6 +129,8 @@ class PretController
         $this->app->render('prets/detail', [
             'titre' => 'Détails du prêt',
             'pret' => $pret,
+            // Changements de statut, du plus ancien au plus récent
+            'historique' => $this->pret->historique($id),
             'messageFlash' => FlashData::getFlash('succes'),
             'messageErreur' => FlashData::getFlash('erreur')
         ]);
@@ -205,7 +207,8 @@ class PretController
             return;
         }
 
-        $resultat = $this->pret->retourner($id);
+        // Auteur du retour : enregistré dans l'historique du prêt
+        $resultat = $this->pret->retourner($id, $this->auth->id());
 
         if (!$resultat) {
             FlashData::setFlash('erreur', 'Impossible de retourner ce prêt.');

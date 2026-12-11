@@ -8,11 +8,160 @@ use PDO;
 
 class Pret
 {
+    // Statuts enregistrés en base (table statut_pret)
+    public const STATUT_EN_COURS = 'en_cours';
+    public const STATUT_RENDU = 'rendu';
+    public const STATUT_ANNULE = 'annule';
+
+    /**
+     * Transitions de statut autorisées : statut actuel => statuts possibles.
+     * "rendu" et "annule" sont définitifs. ("en retard" n'est pas un statut :
+     * c'est un prêt en cours dont la date de retour est dépassée.)
+     */
+    public const TRANSITIONS = [
+        self::STATUT_EN_COURS => [self::STATUT_RENDU, self::STATUT_ANNULE],
+        self::STATUT_RENDU => [],
+        self::STATUT_ANNULE => [],
+    ];
+
     private PDO $db;
+
+    // Même connexion que le prêt : statut et historique dans une seule transaction
+    private HistoriquePret $historique;
 
     public function __construct(PDO $db)
     {
         $this->db = $db;
+        $this->historique = new HistoriquePret($db);
+    }
+
+    /**
+     * "En cours" / "en_cours" / "EN_COURS" -> "en_cours".
+     */
+    public static function normaliserStatut(string $statut): string
+    {
+        return str_replace(' ', '_', strtolower(trim($statut)));
+    }
+
+    /**
+     * Statuts vers lesquels un prêt peut passer depuis $statutActuel.
+     *
+     * @return list<string>
+     */
+    public static function transitionsPossibles(string $statutActuel): array
+    {
+        return self::TRANSITIONS[self::normaliserStatut($statutActuel)] ?? [];
+    }
+
+    public static function transitionAutorisee(string $de, string $vers): bool
+    {
+        return in_array(self::normaliserStatut($vers), self::transitionsPossibles($de), true);
+    }
+
+    /**
+     * Change le statut d'un prêt si la transition est autorisée, et enregistre
+     * le changement dans l'historique. Les deux écritures sont faites ensemble
+     * (transaction) : jamais de statut changé sans sa ligne d'historique.
+     *
+     * @param int $idUtilisateur auteur du changement (bibliothécaire / admin)
+     * @return array{succes: bool, message: string}
+     */
+    public function changerStatut(int $idPret, string $nouveauStatut, int $idUtilisateur): array
+    {
+        $nouveauStatut = self::normaliserStatut($nouveauStatut);
+
+        try {
+            $this->db->beginTransaction();
+
+            // 1. Statut actuel du prêt
+            $stmt = $this->db->prepare(
+                'SELECT p.id_statut, s.nom
+                FROM pret p
+                INNER JOIN statut_pret s ON s.id = p.id_statut
+                WHERE p.id = :id'
+            );
+            $stmt->execute([':id' => $idPret]);
+            $actuel = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($actuel === false) {
+                $this->db->rollBack();
+
+                return ['succes' => false, 'message' => 'Prêt introuvable.'];
+            }
+
+            $statutActuel = self::normaliserStatut((string) $actuel['nom']);
+
+            // 2. Transition autorisée ?
+            if (!self::transitionAutorisee($statutActuel, $nouveauStatut)) {
+                $this->db->rollBack();
+
+                return [
+                    'succes' => false,
+                    'message' => 'Changement de statut interdit : « ' . $statutActuel
+                        . ' » vers « ' . $nouveauStatut . ' ».'
+                ];
+            }
+
+            // 3. Identifiant du nouveau statut
+            $idNouveau = $this->idStatut($nouveauStatut);
+
+            if ($idNouveau === null) {
+                $this->db->rollBack();
+
+                return ['succes' => false, 'message' => 'Statut « ' . $nouveauStatut . ' » introuvable.'];
+            }
+
+            // 4. Mise à jour, seulement si le statut n'a pas changé entre-temps
+            $stmt = $this->db->prepare(
+                'UPDATE pret SET id_statut = :nouveau WHERE id = :id AND id_statut = :ancien'
+            );
+            $stmt->execute([
+                ':nouveau' => $idNouveau,
+                ':id' => $idPret,
+                ':ancien' => (int) $actuel['id_statut'],
+            ]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+
+                return ['succes' => false, 'message' => 'Le statut de ce prêt a changé entre-temps.'];
+            }
+
+            // 5. Historique (une erreur ici annule aussi la mise à jour)
+            $this->historique->enregistrer($idPret, (int) $actuel['id_statut'], $idNouveau, $idUtilisateur);
+
+            $this->db->commit();
+
+            return ['succes' => true, 'message' => 'Statut du prêt mis à jour.'];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            return ['succes' => false, 'message' => 'Une erreur est survenue lors du changement de statut.'];
+        }
+    }
+
+    /**
+     * Historique des statuts d'un prêt, du plus ancien au plus récent.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function historique(int $idPret): array
+    {
+        return $this->historique->listerParPret($idPret);
+    }
+
+    /** Identifiant d'un statut à partir de son nom ("en_cours", "en cours"…). */
+    private function idStatut(string $nom): ?int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id FROM statut_pret WHERE REPLACE(LOWER(TRIM(nom)), ' ', '_') = :nom LIMIT 1"
+        );
+        $stmt->execute([':nom' => self::normaliserStatut($nom)]);
+        $id = $stmt->fetchColumn();
+
+        return $id === false ? null : (int) $id;
     }
 
     public function rechercher(
@@ -322,11 +471,17 @@ class Pret
                 ':id_statut' => $idStatut
             ]);
 
+            $idPret = (int) $this->db->lastInsertId();
+
+            // 6. Historique : création du prêt (pas d'ancien statut)
+            $this->historique->enregistrer($idPret, null, (int) $idStatut, $idBibliothecaire);
+
             $this->db->commit();
 
             return [
                 'succes' => true,
-                'message' => 'Prêt enregistré avec succès.'
+                'message' => 'Prêt enregistré avec succès.',
+                'id_pret' => $idPret
             ];
 
         } catch (\Throwable $e) {
@@ -343,28 +498,13 @@ class Pret
     }
 
     /**
-     * Enregistrer le retour d'un livre.
+     * Enregistrer le retour d'un livre : en_cours -> rendu (historique compris).
+     *
+     * @param int $idUtilisateur bibliothécaire / admin qui valide le retour
      */
-    public function retourner(int $id): bool
+    public function retourner(int $id, int $idUtilisateur = 0): bool
     {
-        $sql = "UPDATE pret
-            SET id_statut = (
-                SELECT id
-                FROM statut_pret
-                WHERE LOWER(nom) = 'rendu'
-                LIMIT 1
-            )
-            WHERE id = :id
-            AND id_statut IN (
-                SELECT id
-                FROM statut_pret
-                WHERE LOWER(nom) IN ('en cours', 'en_cours')
-            )";
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $id]);
-
-        return $stmt->rowCount() > 0;
+        return $this->changerStatut($id, self::STATUT_RENDU, $idUtilisateur)['succes'];
     }
 
     public function aDejaEmprunte(
