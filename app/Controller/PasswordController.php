@@ -177,10 +177,10 @@ class PasswordController
 
         $email = trim($data['email'] ?? '');
 
-        if (empty($email)) {
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             FlashData::setFlash(
                 'password-error',
-                'Veuillez saisir votre adresse e-mail.'
+                'Veuillez saisir une adresse e-mail valide.'
             );
 
             $this->app->redirect('/password');
@@ -188,6 +188,19 @@ class PasswordController
         }
 
         try {
+            // Vérifier la limite de demandes
+            $allowed = $this->token->registerPasswordResetRequest($email);
+
+            if (!$allowed) {
+                FlashData::setFlash(
+                    'password-error',
+                    'Trop de demandes. Veuillez réessayer dans 15 minutes.'
+                );
+
+                $this->app->redirect('/password');
+                return;
+            }
+
             // Générer le token
             $token = $this->token->createTokenByEmail($email);
 
@@ -201,25 +214,21 @@ class PasswordController
                 return;
             }
 
-            // Construire le lien de réinitialisation
             $link = 'http://localhost:8000/password/form?token='
                 . urlencode($token);
 
-            // Transmettre le lien à la vue
             $this->app->render('password/index', [
-                'titre' => 'Réinitialiser Mot de passe - Bibliothèque',
+                'titre' => 'Réinitialiser le mot de passe - Bibliothèque',
                 'link' => $link,
             ]);
 
         } catch (\Throwable $th) {
+            error_log($th->getMessage());
 
             FlashData::setFlash(
                 'password-error',
                 'Une erreur est survenue. Veuillez réessayer.'
             );
-
-            // Enregistrer l'erreur dans les logs
-            error_log($th->getMessage());
 
             $this->app->redirect('/password');
         }
