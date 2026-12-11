@@ -134,6 +134,7 @@ $router->group('', function (Router $router) use ($app) {
     // =====================================
     $router->group('/password', function (Router $router) {
         $router->get('', [PasswordController::class, 'index']);
+        $router->post('', [PasswordController::class, 'indexControl']);
     });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

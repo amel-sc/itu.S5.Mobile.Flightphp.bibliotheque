@@ -8,21 +8,81 @@ use App\Model\Utilisateur;
 use App\Model\Langue;
 use App\Model\Role;
 use flight\Engine;
+use App\Model\Token;
 
 class PasswordController
 {
     private Engine $app;
+    private Token $token;
 
     public function __construct(
         Engine $app,
+        Token $token
     ) {
         $this->app = $app;
+        $this->token = $token;
     }
+
+    public function indexControl(): void
+    {
+        $data = $this->app->request()->data->getData();
+
+        $email = trim($data['email'] ?? '');
+
+        if (empty($email)) {
+            FlashData::setFlash(
+                'password-error',
+                'Veuillez saisir votre adresse e-mail.'
+            );
+
+            $this->app->redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        try {
+            // Générer le token
+            $token = $this->token->createTokenByEmail($email);
+
+            if ($token === null) {
+                FlashData::setFlash(
+                    'password-success',
+                    'Si un compte correspond à cette adresse, un lien de réinitialisation sera envoyé.'
+                );
+
+                $this->app->redirect('/mot-de-passe-oublie');
+                return;
+            }
+
+            // Construire le lien de réinitialisation
+            $link = 'http://localhost:8000/password?token='
+                . urlencode($token);
+
+            // Transmettre le lien à la vue
+            $this->app->render('password/index', [
+                'titre' => 'Réinitialiser Mot de passe - Bibliothèque',
+                'link' => $link,
+            ]);
+
+        } catch (\Throwable $th) {
+
+            FlashData::setFlash(
+                'password-error',
+                'Une erreur est survenue. Veuillez réessayer.'
+            );
+
+            // Enregistrer l'erreur dans les logs
+            error_log($th->getMessage());
+
+            $this->app->redirect('/mot-de-passe-oublie');
+        }
+    }
+
 
     public function index(): void
     {
         $this->app->render('password/index', [
             'titre' => 'Réinitialiser Mot de passe - Bibliothèque',
+            'error' => FlashData::getFlash('password-error'),
         ]);
     }
 }
