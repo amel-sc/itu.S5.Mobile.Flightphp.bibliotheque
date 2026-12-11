@@ -131,6 +131,15 @@ CREATE TABLE IF NOT EXISTS token (
 );
 
 -- =========================================
+-- 10. TABLE RESET PASSWORD REQUEST
+-- =========================================
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    requested_at TEXT NOT NULL
+);
+
+-- =========================================
 -- 11. TABLE JOURNAL_ACTION
 -- =========================================
 CREATE TABLE IF NOT EXISTS journal_action (
@@ -232,3 +241,5 @@ FROM
     INNER JOIN utilisateur u ON u.id = p.id_utilisateur
     LEFT JOIN utilisateur b ON b.id = p.id_bibliothecaire
     INNER JOIN statut_pret sp ON sp.id = p.id_statut;
+
+

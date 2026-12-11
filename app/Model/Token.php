@@ -15,6 +15,67 @@ class Token
         $this->db = $db;
     }
 
+    // function to count and save number of password request modif
+    public function registerPasswordResetRequest(string $email): bool
+    {
+        // Normaliser l'adresse e-mail
+        $emailHash = hash('sha256', strtolower(trim($email)));
+
+        // Limite : 3 demandes sur 15 minutes
+        $limit = 3;
+
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        $since = $now->modify('-15 minutes')->format('Y-m-d H:i:s');
+        $requestedAt = $now->format('Y-m-d H:i:s');
+
+        try {
+            $this->db->beginTransaction();
+
+            // Compter les demandes des 15 dernières minutes
+            $sql = "
+                SELECT COUNT(*)
+                FROM password_reset_requests
+                WHERE email_hash = ?
+                AND requested_at >= ?
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$emailHash, $since]);
+
+            $total = (int) $stmt->fetchColumn();
+
+            // Limite atteinte
+            if ($total >= $limit) {
+                $this->db->commit();
+                return false;
+            }
+
+            // Enregistrer cette nouvelle demande
+            $sql = "
+                INSERT INTO password_reset_requests (
+                    email_hash,
+                    requested_at
+                )
+                VALUES (?, ?)
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$emailHash, $requestedAt]);
+
+            $this->db->commit();
+
+            return true;
+
+        } catch (\Throwable $th) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $th;
+        }
+    }
+
     // function to reset password of utilisateur
     public function resetPassword(
         string $token,
