@@ -23,6 +23,54 @@ class PasswordController
         $this->token = $token;
     }
 
+    // function to show page for reset password
+    public function form(): void
+    {
+        $token = $_GET['token'] ?? '';
+
+        if (empty($token)) {
+            FlashData::setFlash(
+                'password-error',
+                'Lien de réinitialisation invalide.'
+            );
+
+            $this->app->redirect('/password');
+            return;
+        }
+
+        try {
+            // Vérifier le jeton
+            $tokenData = $this->token->verifyToken($token);
+
+            if (!$tokenData) {
+                FlashData::setFlash(
+                    'password-error',
+                    'Ce lien est invalide ou a expiré.'
+                );
+
+                $this->app->redirect('/password');
+                return;
+            }
+
+            // Afficher le formulaire
+            $this->app->render('password/form', [
+                'titre' => 'Modifier le mot de passe - Bibliothèque',
+                'token' => $token
+            ]);
+
+        } catch (\Throwable $th) {
+            error_log($th->getMessage());
+
+            FlashData::setFlash(
+                'password-error',
+                'Une erreur est survenue.'
+            );
+
+            $this->app->redirect('/password');
+        }
+    }
+
+    // function to control generation of password
     public function indexControl(): void
     {
         $data = $this->app->request()->data->getData();
