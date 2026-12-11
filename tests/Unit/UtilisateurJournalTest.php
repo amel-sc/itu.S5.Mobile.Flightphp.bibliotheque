@@ -131,7 +131,8 @@ class UtilisateurJournalTest extends TestCase
     public function testSuppressionLogiqueEstEnregistree(): void
     {
         $this->utilisateurs->method('findByIdDetail')->willReturn($this->compte(null));
-        $this->utilisateurs->method('deleteById')->willReturn(1);
+        $this->utilisateurs->method('mettreEnCorbeille')
+            ->willReturn(['succes' => true, 'message' => 'Utilisateur supprimé avec succès.', 'prets' => 2]);
 
         $this->journal->expects($this->once())
             ->method('enregistrer')
@@ -141,6 +142,7 @@ class UtilisateurJournalTest extends TestCase
                 'nom' => 'Andria',
                 'prenom' => 'Paul',
                 'role' => 'adherent',
+                'prets_detaches' => 2,
             ]);
 
         $this->controleur()->userDelete('9');
@@ -150,15 +152,33 @@ class UtilisateurJournalTest extends TestCase
     {
         // Compte déjà supprimé
         $this->utilisateurs->method('findByIdDetail')->willReturn($this->compte('2026-12-01 10:00:00'));
-        $this->utilisateurs->expects($this->never())->method('deleteById');
+        $this->utilisateurs->expects($this->never())->method('mettreEnCorbeille');
         $this->journal->expects($this->never())->method('enregistrer');
 
         $this->controleur()->userDelete('9');
     }
 
+    public function testSuppressionRefuseeAvecPretsEnCoursAfficheLeMessage(): void
+    {
+        $this->utilisateurs->method('findByIdDetail')->willReturn($this->compte(null));
+        $this->utilisateurs->method('mettreEnCorbeille')->willReturn([
+            'succes' => false,
+            'message' => 'Impossible de supprimer cet utilisateur : il a 1 prêt(s) en cours.',
+            'prets' => 0,
+        ]);
+        $this->journal->expects($this->never())->method('enregistrer');
+
+        $this->controleur()->userDelete('9');
+
+        $this->assertSame(
+            'Impossible de supprimer cet utilisateur : il a 1 prêt(s) en cours.',
+            $_SESSION['flash']['erreur'] ?? null
+        );
+    }
+
     public function testLAdminNePeutPasSeSupprimerNiEtreJournalise(): void
     {
-        $this->utilisateurs->expects($this->never())->method('deleteById');
+        $this->utilisateurs->expects($this->never())->method('mettreEnCorbeille');
         $this->journal->expects($this->never())->method('enregistrer');
 
         $this->controleur()->userDelete('1');
@@ -167,7 +187,8 @@ class UtilisateurJournalTest extends TestCase
     public function testRestaurationEstEnregistree(): void
     {
         $this->utilisateurs->method('findByIdDetail')->willReturn($this->compte('2026-12-01 10:00:00'));
-        $this->utilisateurs->method('restoreById')->willReturn(1);
+        $this->utilisateurs->method('restaurer')
+            ->willReturn(['succes' => true, 'message' => 'Utilisateur restauré avec succès (2 prêt(s) rattaché(s)).', 'prets' => 2]);
 
         $this->journal->expects($this->once())
             ->method('enregistrer')
@@ -175,6 +196,7 @@ class UtilisateurJournalTest extends TestCase
                 'email' => 'paul@exemple.com',
                 'nom' => 'Andria',
                 'prenom' => 'Paul',
+                'prets_rattaches' => 2,
             ]);
 
         $this->controleur()->userRestore('9');

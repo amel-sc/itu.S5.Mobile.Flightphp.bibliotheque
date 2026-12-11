@@ -141,10 +141,12 @@ class Livre
             p.date_retour_prevue,
             sp.nom AS statut,
             u.nom AS nom_adherent,
-            u.prenom AS prenom_adherent
+            u.prenom AS prenom_adherent,
+            p.email_emprunteur
         FROM pret p
         INNER JOIN statut_pret sp ON sp.id = p.id_statut
-        INNER JOIN utilisateur u ON u.id = p.id_utilisateur
+        -- LEFT JOIN : un prêt dont l'emprunteur est dans la corbeille reste dans l'historique
+        LEFT JOIN utilisateur u ON u.id = p.id_utilisateur
         WHERE p.id_livre = :idLivre
         ORDER BY p.date_pret DESC";
 
