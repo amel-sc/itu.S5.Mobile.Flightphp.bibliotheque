@@ -129,6 +129,8 @@ class PretController
         $this->app->render('prets/detail', [
             'titre' => 'Détails du prêt',
             'pret' => $pret,
+            // Changements de statut, du plus ancien au plus récent
+            'historique' => $this->pret->historique($id),
             'messageFlash' => FlashData::getFlash('succes'),
             'messageErreur' => FlashData::getFlash('erreur')
         ]);

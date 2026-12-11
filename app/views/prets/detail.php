@@ -108,6 +108,98 @@ $estGestion = in_array($role ?? 'visiteur', ['admin', 'bibliothecaire'], true);
         </div>
     </div>
 
+    <?php
+    /** @var list<array<string, mixed>> $historique  fourni par PretController::show() */
+
+    // Historique des statuts (chronologique : le plus ancien en haut)
+    $libellesStatut = [
+        'en_cours' => ['en cours', 'bg-primary'],
+        'rendu' => ['rendu', 'bg-success'],
+        'annule' => ['annulé', 'bg-secondary'],
+    ];
+
+    $badgeStatut = function (?string $nom) use ($libellesStatut): string {
+        $cle = str_replace(' ', '_', strtolower(trim((string) $nom)));
+        [$libelle, $classe] = $libellesStatut[$cle] ?? [(string) $nom, 'bg-secondary'];
+
+        return '<span class="badge ' . $classe . '">'
+            . htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') . '</span>';
+    };
+
+    // date_changement est en UTC (CURRENT_TIMESTAMP de SQLite)
+    $dateLocale = function (string $dateUtc): string {
+        $date = new DateTime($dateUtc, new DateTimeZone('UTC'));
+        $date->setTimezone(new DateTimeZone(date_default_timezone_get()));
+
+        return $date->format('d/m/Y à H:i');
+    };
+    ?>
+
+    <section class="card mt-4" aria-labelledby="titre-historique">
+        <div class="card-header" id="titre-historique">
+            Historique du statut
+        </div>
+
+        <div class="card-body">
+
+            <?php if (count($historique) > 0) { ?>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Ancien statut</th>
+                                <th scope="col">Nouveau statut</th>
+                                <?php if ($estGestion) { ?>
+                                    <th scope="col">Effectué par</th>
+                                <?php } ?>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($historique as $changement) { ?>
+                                <tr>
+                                    <td class="text-nowrap">
+                                        <time datetime="<?= htmlspecialchars((string) $changement['date_changement'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($dateLocale((string) $changement['date_changement']), ENT_QUOTES, 'UTF-8') ?>
+                                        </time>
+                                    </td>
+
+                                    <td>
+                                        <?php if ($changement['ancien_statut'] === null) { ?>
+                                            <span class="text-secondary">— (création du prêt)</span>
+                                        <?php } else { ?>
+                                            <?= $badgeStatut((string) $changement['ancien_statut']) ?>
+                                        <?php } ?>
+                                    </td>
+
+                                    <td><?= $badgeStatut((string) $changement['nouveau_statut']) ?></td>
+
+                                    <?php if ($estGestion) { ?>
+                                        <td>
+                                            <?= $changement['nom_utilisateur'] !== null
+                                                ? htmlspecialchars($changement['prenom_utilisateur'] . ' ' . $changement['nom_utilisateur'], ENT_QUOTES, 'UTF-8')
+                                                : 'Utilisateur inconnu' ?>
+                                        </td>
+                                    <?php } ?>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+
+            <?php } else { ?>
+
+                <p class="text-secondary mb-0">
+                    Aucun changement de statut enregistré pour ce prêt.
+                </p>
+
+            <?php } ?>
+
+        </div>
+    </section>
+
 </div>
 
 <?php require __DIR__ . '/../layouts/html-foot.php'; ?>
