@@ -460,6 +460,26 @@ form.row.g-3.mb-4 {
     box-shadow: var(--app-ombre);
 }
 
+/* Notifications : petit message en haut à droite après une action
+   (succès = vert, erreur = rouge). Voir layouts/html-head.php */
+.notifications {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1090;
+    width: min(380px, calc(100% - 2rem));
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.notification {
+    margin: 0;
+    font-size: .92rem;
+    border-left: 4px solid currentColor;
+    box-shadow: 0 8px 28px rgba(22, 33, 58, .18);
+}
+
 .pagination {
     --bs-pagination-border-radius: 10px;
     --bs-pagination-active-bg: var(--app-accent);

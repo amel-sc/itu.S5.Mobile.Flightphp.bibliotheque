@@ -1,0 +1,289 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Model;
+
+use PDO;
+
+class Token
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    // function to count and save number of password request modif
+    public function registerPasswordResetRequest(string $email): bool
+    {
+        // Normaliser l'adresse e-mail
+        $emailHash = hash('sha256', strtolower(trim($email)));
+
+        // Limite : 3 demandes sur 15 minutes
+        $limit = 3;
+
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        $since = $now->modify('-15 minutes')->format('Y-m-d H:i:s');
+        $requestedAt = $now->format('Y-m-d H:i:s');
+
+        try {
+            $this->db->beginTransaction();
+
+            // Compter les demandes des 15 dernières minutes
+            $sql = "
+                SELECT COUNT(*)
+                FROM password_reset_requests
+                WHERE email_hash = ?
+                AND requested_at >= ?
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$emailHash, $since]);
+
+            $total = (int) $stmt->fetchColumn();
+
+            // Limite atteinte
+            if ($total >= $limit) {
+                $this->db->commit();
+                return false;
+            }
+
+            // Enregistrer cette nouvelle demande
+            $sql = "
+                INSERT INTO password_reset_requests (
+                    email_hash,
+                    requested_at
+                )
+                VALUES (?, ?)
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$emailHash, $requestedAt]);
+
+            $this->db->commit();
+
+            return true;
+
+        } catch (\Throwable $th) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $th;
+        }
+    }
+
+    // function to reset password of utilisateur
+    public function resetPassword(
+        string $token,
+        string $passwordHash
+    ): bool {
+        $tokenHash = hash('sha256', $token);
+        $now = date('Y-m-d H:i:s');
+
+        try {
+            $this->db->beginTransaction();
+
+            // Vérifier le token
+            $sql = "
+                SELECT t.id, t.id_utilisateur
+                FROM token t
+                INNER JOIN type_token tt ON tt.id = t.id_type
+                WHERE t.token_hash = ?
+                AND tt.nom = 'reset-password'
+                AND t.expire_le > ?
+                AND t.utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$tokenHash, $now]);
+
+            $tokenData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$tokenData) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Modifier le mot de passe de l'utilisateur
+            $sql = "
+                UPDATE utilisateur
+                SET mdp = ?
+                WHERE id = ?
+                AND deleted_at IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+
+            $stmt->execute([
+                $passwordHash,
+                $tokenData['id_utilisateur']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Marquer le token comme utilisé
+            $sql = "
+                UPDATE token
+                SET utilise_le = ?
+                WHERE id = ?
+                AND utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+
+            $stmt->execute([
+                $now,
+                $tokenData['id']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+
+            return true;
+
+        } catch (\Throwable $th) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $th;
+        }
+    }
+
+    // function to verify if token is valid
+    public function verifyToken(string $token): ?array
+    {
+        $tokenHash = hash('sha256', $token);
+
+        $sql = "
+            SELECT t.id, t.id_utilisateur
+            FROM token t
+            INNER JOIN type_token tt ON tt.id = t.id_type
+            WHERE t.token_hash = ?
+            AND tt.nom = 'reset-password'
+            AND t.expire_le > ?
+            AND t.utilise_le IS NULL
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            $tokenHash,
+            date('Y-m-d H:i:s')
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Génère un token de réinitialisation par email.
+     *
+     * @return string|null Le token en clair ou null si utilisateur introuvable.
+     */
+    public function createTokenByEmail(string $email): ?string
+    {
+        // 1. Rechercher l'utilisateur
+        $sql = "
+            SELECT id
+            FROM utilisateur
+            WHERE email = ?
+            AND deleted_at IS NULL
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$email]);
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user) {
+            return null;
+        }
+
+        $idUtilisateur = (int) $user['id'];
+
+        // 2. Récupérer le type de token
+        $sql = "
+            SELECT id
+            FROM type_token
+            WHERE nom = ?
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['reset-password']);
+
+        $type = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$type) {
+            throw new \RuntimeException(
+                "Le type de token reset-password n'existe pas."
+            );
+        }
+
+        $idType = (int) $type['id'];
+
+        // 3. Générer un token sécurisé
+        $token = bin2hex(random_bytes(32));
+
+        // 4. Calculer le hash du token
+        $tokenHash = hash('sha256', $token);
+
+        // 5. Définir l'expiration (30 minutes)
+        $expireLe = date(
+            'Y-m-d H:i:s',
+            time() + (30 * 60)
+        );
+
+        // 6. Enregistrer le nouveau token
+        $this->db->beginTransaction();
+
+        try {
+            // Supprimer les anciens tokens de réinitialisation
+            $sql = "
+                DELETE FROM token
+                WHERE id_utilisateur = ?
+                AND id_type = ?
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$idUtilisateur, $idType]);
+
+            // Insérer le nouveau token
+            $sql = "
+                INSERT INTO token (
+                    id_utilisateur,
+                    id_type,
+                    token_hash,
+                    expire_le
+                )
+                VALUES (?, ?, ?, ?)
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                $idUtilisateur,
+                $idType,
+                $tokenHash,
+                $expireLe
+            ]);
+
+            $this->db->commit();
+
+            // Retourner le token en clair pour l'email
+            return $token;
+
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+}

@@ -651,3 +651,9 @@ VALUES
         date('now', '-14 days'),
         3
     );
+
+-- =====================================
+-- TYPE TOKEN
+-- =====================================
+INSERT INTO type_token (nom) VALUES
+('reset-password');

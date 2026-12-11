@@ -176,8 +176,8 @@ class Livre
         return (int) $stmt->fetchColumn() > 0;
     }
 
-    // Créer un livre
-    public function creer(array $donnees): bool
+    // Créer un livre : renvoie l'identifiant du nouveau livre (0 en cas d'échec)
+    public function creer(array $donnees): int
     {
         $sql = "INSERT INTO livre (
                 isbn, titre, annee, resume,
@@ -189,7 +189,7 @@ class Livre
 
         $stmt = $this->db->prepare($sql);
 
-        return $stmt->execute([
+        $ok = $stmt->execute([
             ':isbn' => $donnees['isbn'],
             ':titre' => $donnees['titre'],
             ':annee' => $donnees['annee'],
@@ -198,6 +198,8 @@ class Livre
             ':id_genre' => $donnees['id_genre'],
             ':nombre_exemplaires' => $donnees['nombre_exemplaires']
         ]);
+
+        return $ok ? (int) $this->db->lastInsertId() : 0;
     }
 
     // Modifier un livre

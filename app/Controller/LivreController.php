@@ -11,6 +11,7 @@ use App\Helpers\Validator;
 use App\Utils\Auth;
 use App\Utils\FlashData;
 use App\Model\Pret;
+use App\Model\AuditLog;
 
 class LivreController
 {
@@ -20,6 +21,10 @@ class LivreController
     private Auteur $auteur;
     private Pret $pret;
     private Auth $auth;
+    private AuditLog $journal;
+
+    /** Champs d'un livre comparés pour le journal (modification). */
+    private const CHAMPS_JOURNAL = ['isbn', 'titre', 'annee', 'resume', 'id_auteur', 'id_genre', 'nombre_exemplaires'];
 
     public function __construct(
         Engine $app,
@@ -27,7 +32,8 @@ class LivreController
         Genre $genre,
         Auteur $auteur,
         Pret $pret,
-        Auth $auth
+        Auth $auth,
+        AuditLog $journal
     ) {
         $this->app = $app;
         $this->livre = $livre;
@@ -35,6 +41,7 @@ class LivreController
         $this->auteur = $auteur;
         $this->pret = $pret;
         $this->auth = $auth;
+        $this->journal = $journal;
     }
 
     // Afficher la liste des livres
@@ -86,7 +93,9 @@ class LivreController
             'idGenre' => $idGenre,
             'disponible' => $disponible,
             'tri' => $tri,
-            'ordre' => $ordre
+            'ordre' => $ordre,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
     // Afficher les détails d'un livre
@@ -114,7 +123,9 @@ class LivreController
             'titre' => $livre['titre'],
             'livre' => $livre,
             'aDejaEmprunte' => $aDejaEmprunte,
-            'historiquePrets' => $historiquePrets
+            'historiquePrets' => $historiquePrets,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
 
@@ -159,6 +170,7 @@ class LivreController
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
                 'jeton' => $this->nouveauJeton(),
+                'messageErreur' => 'Ce formulaire a déjà été envoyé ou a expiré.',
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -192,6 +204,7 @@ class LivreController
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
                 'jeton' => $this->nouveauJeton(),
+                'messageErreur' => "Le livre n'a pas été enregistré : vérifiez les champs en rouge.",
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -200,7 +213,15 @@ class LivreController
         }
 
         // Créer le livre une seule fois
-        $this->livre->creer($donnees);
+        $idLivre = $this->livre->creer($donnees);
+
+        if ($idLivre > 0) {
+            $this->journal->enregistrer(AuditLog::CREATION, $this->auth->id(), 'livre', $idLivre, [
+                'isbn' => (string) $donnees['isbn'],
+                'titre' => (string) $donnees['titre'],
+                'nombre_exemplaires' => (int) $donnees['nombre_exemplaires'],
+            ]);
+        }
 
         // Afficher le formulaire sans redirection
         $this->app->render('livres/formulaire', [
@@ -275,6 +296,7 @@ class LivreController
                 'action' => '/gestion/livres/' . $id . '/modifier',
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
+                'messageErreur' => "Le livre n'a pas été modifié : vérifiez les champs en rouge.",
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -283,6 +305,23 @@ class LivreController
 
         $this->livre->modifier($id, $donnees);
 
+        // Journal : seulement les champs qui ont changé, avec l'ancienne et la nouvelle valeur
+        $changements = [];
+        foreach (self::CHAMPS_JOURNAL as $champ) {
+            $avant = (string) ($livre[$champ] ?? '');
+            $apres = (string) ($donnees[$champ] ?? '');
+
+            if ($avant !== $apres) {
+                $changements[$champ] = ['avant' => $avant, 'apres' => $apres];
+            }
+        }
+
+        $this->journal->enregistrer(AuditLog::MODIFICATION, $this->auth->id(), 'livre', (int) $id, [
+            'titre' => (string) $livre['titre'],
+            'changements' => $changements,
+        ]);
+
+        FlashData::setFlash('succes', 'Le livre a été modifié avec succès.');
         $this->app->redirect('/livres/' . $id);
     }
 
@@ -298,15 +337,26 @@ class LivreController
 
         // Le rôle (bibliothécaire / admin) est vérifié par GestionMiddleware
 
+        // Lu avant la suppression : le journal garde le titre et l'ISBN
+        $livre = $this->livre->trouver($id);
+
         // Appeler la suppression logique du modèle
         $resultat = $this->livre->supprimer($id);
 
         // Afficher le résultat
         if ($resultat['succes']) {
+            $this->journal->enregistrer(AuditLog::SUPPRESSION, $this->auth->id(), 'livre', $id, [
+                'type' => AuditLog::SUPPRESSION_LOGIQUE,
+                'titre' => (string) ($livre['titre'] ?? ''),
+                'isbn' => (string) ($livre['isbn'] ?? ''),
+            ]);
+
+            FlashData::setFlash('succes', 'Le livre a été supprimé avec succès.');
             $this->app->redirect('/livres');
             return;
         }
 
-        $this->app->halt(400, $resultat['message']);
+        FlashData::setFlash('erreur', $resultat['message']);
+        $this->app->redirect('/livres/' . $id);
     }
 }

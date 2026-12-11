@@ -34,9 +34,21 @@
 
             <main class="app-main">
 
-                <?php if (isset($messageFlash)) { ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <?= htmlspecialchars($messageFlash, ENT_QUOTES, 'UTF-8') ?>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-                    </div>
-                <?php } ?>
+                <!-- Notifications : $messageFlash (succès, vert) / $messageErreur (erreur, rouge) -->
+                <div class="notifications">
+                    <?php if (!empty($messageFlash)) { ?>
+                        <div class="alert alert-success alert-dismissible fade show notification" role="status">
+                            <strong>Succès :</strong>
+                            <?= htmlspecialchars($messageFlash, ENT_QUOTES, 'UTF-8') ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    <?php } ?>
+
+                    <?php if (!empty($messageErreur)) { ?>
+                        <div class="alert alert-danger alert-dismissible fade show notification" role="alert">
+                            <strong>Erreur :</strong>
+                            <?= htmlspecialchars($messageErreur, ENT_QUOTES, 'UTF-8') ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    <?php } ?>
+                </div>
