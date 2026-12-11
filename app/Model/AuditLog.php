@@ -44,6 +44,7 @@ class AuditLog
     {
         $this->db = $db;
     }
+    /** @param array<string, mixed> $details */
 
     public function enregistrer(
         string $action,
