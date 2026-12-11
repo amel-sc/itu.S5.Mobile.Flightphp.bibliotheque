@@ -51,7 +51,7 @@ $merged = Config::mergeEnv($fileConfig, $_ENV);
 $config = new Config($merged);
 
 // Side effects from config (not inside the return array)
-$timezone = (string) $config->get('app.timezone', 'Indian/Antananarivo');
+$timezone = (string) $config->get('app.timezone', 'UTC');
 if ($timezone !== '') {
     date_default_timezone_set($timezone);
 }

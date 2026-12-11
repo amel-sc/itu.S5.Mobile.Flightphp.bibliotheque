@@ -138,7 +138,7 @@ class PasswordController
 
         try {
             // Vérifier le jeton
-            $tokenData = $this->token->verifyToken($token);
+            $tokenData = $this->token->verifyToken($token, 'reset-password');
 
             if (!$tokenData) {
                 FlashData::setFlash(
@@ -188,7 +188,7 @@ class PasswordController
 
         try {
             // Vérifier la limite de demandes
-            $allowed = $this->token->registerPasswordResetRequest($email);
+            $allowed = $this->token->tokenRequest($email, 'reset-password');
 
             if (!$allowed) {
                 FlashData::setFlash(
@@ -201,7 +201,7 @@ class PasswordController
             }
 
             // Générer le token
-            $token = $this->token->createTokenByEmail($email);
+            $token = $this->token->createTokenByEmail($email, 'reset-password');
 
             if ($token === null) {
                 FlashData::setFlash(

@@ -751,7 +751,6 @@ WHERE
 -- =====================================
 -- TYPE TOKEN
 -- =====================================
-INSERT
-    OR IGNORE INTO type_token (id, nom)
-VALUES
-    (1, 'reset-password');
+INSERT INTO type_token (nom) VALUES
+('reset-password'),
+('verification-email');

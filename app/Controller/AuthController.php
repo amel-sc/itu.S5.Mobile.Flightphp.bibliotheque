@@ -8,6 +8,7 @@ use App\Utils\FlashData;
 use App\Model\Utilisateur;
 use App\Model\Langue;
 use App\Model\Role;
+use App\Model\Token;
 use flight\Engine;
 
 class AuthController
@@ -18,6 +19,7 @@ class AuthController
     private Role $role;
     private Auth $auth;
     private AuditLog $journal;
+    private Token $token;
 
     public function __construct(
         Engine $app,
@@ -25,7 +27,8 @@ class AuthController
         Langue $langue,
         Role $role,
         Auth $auth,
-        AuditLog $journal
+        AuditLog $journal,
+        Token $token
     ) {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
@@ -33,6 +36,7 @@ class AuthController
         $this->role = $role;
         $this->auth = $auth;
         $this->journal = $journal;
+        $this->token = $token;
     }
 
     // Déconnexion
@@ -119,7 +123,18 @@ class AuthController
 
         FlashData::setFlash('connexion-succes', 'Compte créé : vous pouvez vous connecter.');
 
-        $this->app->redirect('/connexion');
+        // generate token for email verification
+        $token = $this->token->createTokenByEmail($old['email'], 'verification-email');
+
+        if ($token === null) {
+            $this->erreurInscription('Une erreur s\'est produite lors de la génération de token.', $old);
+            return;
+        }
+
+        $link = 'http://localhost:8000/email/verify?token='
+                . urlencode($token) . '&but=/connexion';
+
+        $this->app->redirect('/connexion?link='.urlencode($link));
     }
 
     // Page d'inscription
@@ -212,6 +227,8 @@ class AuthController
             'titre' => 'Connexion',
             'messageErreur' => FlashData::getFlash('connexion-error'),
             'messageFlash' => FlashData::getFlash('connexion-succes'),
+            'erreurEmail' => FlashData::getFlash('email-error'),
+            'succesEmail' => FlashData::getFlash('email-success'),
             'old' => FlashData::getOldInput(),
         ]);
     }
