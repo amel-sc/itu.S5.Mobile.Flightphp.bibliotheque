@@ -205,7 +205,8 @@ class PretController
             return;
         }
 
-        $resultat = $this->pret->retourner($id);
+        // Auteur du retour : enregistré dans l'historique du prêt
+        $resultat = $this->pret->retourner($id, $this->auth->id());
 
         if (!$resultat) {
             FlashData::setFlash('erreur', 'Impossible de retourner ce prêt.');
