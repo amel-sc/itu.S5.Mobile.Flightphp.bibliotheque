@@ -63,7 +63,9 @@ $champs = [
                             <span class="text-danger fw-bold">Votre Email n'est pas encore vérifier</span>
                         </dd>
                     <?php } else { ?>
-                        <dd class="col-sm-8"><?= $e($valeur) ?></dd>
+                        <dd class="col-sm-8">
+                            <?= $e($valeur) ?>
+                        </dd>
                     <?php } ?>
                 <?php } ?>
             </dl>
