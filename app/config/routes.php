@@ -16,6 +16,7 @@
  */
 
 use App\Controller\AdherentController;
+use App\Controller\AuditLogController;
 use App\Controller\UtilisateurController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
@@ -127,8 +128,7 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/user/form', [UtilisateurController::class, 'userFormControl']);
         // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
 
-        //journal
-        // Journal d'audit
+        // Journal des actions (audit)
         $router->get('/admin/journal', [AuditLogController::class, 'index']);
     }, [AdminMiddleware::class]);
 
