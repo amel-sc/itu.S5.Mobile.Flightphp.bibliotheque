@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Utils\FlashData;
 use flight\Engine;
 
 class HomeController
@@ -19,6 +20,7 @@ class HomeController
     {
         $this->app->render('home/index', [
             'titre' => 'Accueil - Bibliothèque',
+            'messageFlash' => FlashData::getFlash('succes'),
         ]);
     }
 }

@@ -113,8 +113,8 @@ class UtilisateurController
 
         $this->app->render('user/form', [
             'titre' => 'User - Form',
-            'erreur' => FlashData::getFlash('erreur'),
-            'succes' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur'),
+            'messageFlash' => FlashData::getFlash('succes'),
             'old' => FlashData::getOldInput(),
             'langues' => $langues,
             'roles' => $roles,
@@ -150,7 +150,7 @@ class UtilisateurController
         // restore user
         $this->utilisateur->restoreById($id);
 
-        FlashData::setFlash("succes", "Utilisateur restaurer avec succès.");
+        FlashData::setFlash("succes", "Utilisateur restauré avec succès.");
         $this->app->redirect('/user');
     }
 
@@ -182,7 +182,7 @@ class UtilisateurController
         // delete user
         $this->utilisateur->deleteById($id);
 
-        FlashData::setFlash("succes", "Utilisateur supprimer avec succès.");
+        FlashData::setFlash("succes", "Utilisateur supprimé avec succès.");
         $this->app->redirect('/user');
     }
 
@@ -210,8 +210,8 @@ class UtilisateurController
 
         $this->app->render('user/index', [
             'titre' => 'User - Liste',
-            'erreur' => FlashData::getFlash('erreur'),
-            'succes' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur'),
+            'messageFlash' => FlashData::getFlash('succes'),
             'utilisateurs' => $utilisateurs,
             'nonce' => $this->app->get('csp_nonce')
         ]);
@@ -266,7 +266,7 @@ class UtilisateurController
 
         $this->utilisateur->updateMdp($dataModif);
 
-        FlashData::setFlash('succes', 'Mot de passe modifier avec succès');
+        FlashData::setFlash('succes', 'Mot de passe modifié avec succès.');
         $this->app->redirect('/profil/form/mdp');
     }
 
@@ -274,8 +274,8 @@ class UtilisateurController
     public function formMdp() {
         $this->app->render('profil/formMdp', [
             'titre' => 'Profil utilisateur',
-            'erreur' => FlashData::getFlash('erreur'),
-            'succes' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur'),
+            'messageFlash' => FlashData::getFlash('succes'),
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }
@@ -315,6 +315,7 @@ class UtilisateurController
 
         $this->utilisateur->updateProfil($dataModif);
 
+        FlashData::setFlash('succes', 'Profil modifié avec succès.');
         $this->app->redirect('/profil/form');
     }
 
@@ -335,7 +336,8 @@ class UtilisateurController
             'titre' => 'Profil utilisateur',
             'utilisateur' => $user,
             'langues' => $langues,
-            'erreur' => FlashData::getFlash('erreur'),
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur'),
             'old' => FlashData::getOldInput(),
             'nonce' => $this->app->get('csp_nonce')
         ]);
