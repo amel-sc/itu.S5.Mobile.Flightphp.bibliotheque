@@ -164,6 +164,15 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
 );
 
 -- =========================================
+-- 10. TABLE VERIFY EMAIL REQUEST
+-- =========================================
+CREATE TABLE IF NOT EXISTS email_verify_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    requested_at TEXT NOT NULL
+);
+
+-- =========================================
 -- 11. TABLE JOURNAL_ACTION
 -- =========================================
 CREATE TABLE IF NOT EXISTS journal_action (
