@@ -1,57 +1,101 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
-<h1 class="mb-3">Réinitialiser le mot de passe</h1>
+<?php $e = fn ($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8'); ?>
 
-<?php if (!empty($erreur)) { ?>
-    <div class="alert alert-danger" role="alert"><?= $erreur ?></div>
-<?php } ?>
+<div class="container-fluid">
+    <h1 class="mb-4">Modifier le mot de passe</h1>
 
-<?php if (!empty($succes)) { ?>
-    <div class="alert alert-success" role="alert"><?= $succes ?></div>
-<?php } ?>
+    <?php if (!empty($erreur)) { ?>
+        <div class="alert alert-danger" role="alert">
+            <?= $e($erreur) ?>
+        </div>
+    <?php } ?>
 
-<form action="/password/form" method="post" class="form-large">
+    <?php if (!empty($succes)) { ?>
+        <div class="alert alert-success" role="alert">
+            <?= $e($succes) ?>
+        </div>
+    <?php } ?>
 
-    <input
-        type="hidden"
-        name="token"
-        value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>"
-    >
-
-    <div class="mb-3">
-        <label for="password" class="form-label">
-            Nouveau mot de passe
-        </label>
+    <form action="/password/form" method="post" class="form-large">
 
         <input
-            type="password"
-            class="form-control"
-            id="password"
-            name="password"
-            required
+            type="hidden"
+            name="token"
+            value="<?= $e($token) ?>"
         >
-    </div>
 
-    <div class="mb-3">
-        <label for="password_confirm" class="form-label">
-            Confirmer le mot de passe
-        </label>
+        <div class="mb-4">
+            <label for="new-pwd-input" class="form-label">
+                Nouveau mot de passe
+            </label>
 
-        <input
-            type="password"
-            class="form-control"
-            id="password_confirm"
-            name="password_confirm"
-            required
-        >
-    </div>
+            <div class="input-group">
+                <input
+                    type="password"
+                    class="form-control"
+                    id="new-pwd-input"
+                    name="password"
+                    autocomplete="new-password"
+                    required
+                >
 
-    <button type="submit" class="btn btn-primary">
-        Réinitialiser le mot de passe
-    </button>
+                <button
+                    class="btn btn-outline-secondary toggle-pwd"
+                    type="button"
+                    data-cible="new-pwd-input"
+                >
+                    Afficher
+                </button>
+            </div>
+        </div>
 
-    <a href="/connexion" class="btn btn-outline-secondary">
-        Annuler
-    </a>
-</form>
+        <div class="mb-4">
+            <label for="confirm-pwd-input" class="form-label">
+                Confirmer le mot de passe
+            </label>
+
+            <div class="input-group">
+                <input
+                    type="password"
+                    class="form-control"
+                    id="confirm-pwd-input"
+                    name="password_confirm"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button
+                    class="btn btn-outline-secondary toggle-pwd"
+                    type="button"
+                    data-cible="confirm-pwd-input"
+                >
+                    Afficher
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Réinitialiser le mot de passe
+        </button>
+
+        <a href="/connexion" class="btn btn-outline-secondary">
+            Annuler
+        </a>
+
+    </form>
+</div>
+
+<script nonce="<?= $e($nonce ?? '') ?>">
+document.querySelectorAll('.toggle-pwd').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+        const input = document.getElementById(bouton.dataset.cible);
+        const cache = input.type === 'password';
+
+        input.type = cache ? 'text' : 'password';
+        bouton.textContent = cache ? 'Cacher' : 'Afficher';
+    });
+});
+</script>
+
 <?php require __DIR__ . '/../layouts/html-foot.php'; ?>

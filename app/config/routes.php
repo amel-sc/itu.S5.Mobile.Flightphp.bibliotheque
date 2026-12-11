@@ -138,6 +138,7 @@ $router->group('', function (Router $router) use ($app) {
 
         // Formulaire de modification
         $router->get('/form', [PasswordController::class, 'form']);
+        $router->post('/form', [PasswordController::class, 'formControl']);
     });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);
