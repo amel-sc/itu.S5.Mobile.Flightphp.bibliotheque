@@ -18,6 +18,7 @@
 use App\Controller\AdherentController;
 use App\Controller\AuditLogController;
 use App\Controller\UtilisateurController;
+use App\Controller\PasswordController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
@@ -131,5 +132,17 @@ $router->group('', function (Router $router) use ($app) {
         // Journal des actions (audit)
         $router->get('/admin/journal', [AuditLogController::class, 'index']);
     }, [AdminMiddleware::class]);
+
+    // =====================================
+    // PASSWORD
+    // =====================================
+    $router->group('/password', function (Router $router) {
+        $router->get('', [PasswordController::class, 'index']);
+        $router->post('', [PasswordController::class, 'indexControl']);
+
+        // Formulaire de modification
+        $router->get('/form', [PasswordController::class, 'form']);
+        $router->post('/form', [PasswordController::class, 'formControl']);
+    });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);
