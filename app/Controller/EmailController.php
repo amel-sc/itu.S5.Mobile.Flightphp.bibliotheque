@@ -63,7 +63,7 @@ class EmailController
             }
 
             $link = 'http://localhost:8000/email/verify?token='
-                . urlencode($token);
+                . urlencode($token) . '&but=/profil';
 
             $this->app->render('profil/verify', [
                 'titre' => 'Vérifier l\'email - Bibliothèque',
@@ -88,6 +88,18 @@ class EmailController
     public function verify(): void
     {
         $token = $_GET['token'] ?? '';
+        $but = $_GET['but'] ?? '';
+
+        // Vérifier la présence du but
+        if (empty($but)) {
+            FlashData::setFlash(
+                'email-error',
+                'Une erreur s\'est produite.'
+            );
+
+            $this->app->redirect("/");
+            return;
+        }
 
         // Vérifier la présence du token
         if (empty($token)) {
@@ -96,7 +108,7 @@ class EmailController
                 'Lien de vérification invalide.'
             );
 
-            $this->app->redirect('/connexion');
+            $this->app->redirect($but);
             return;
         }
 
@@ -110,7 +122,7 @@ class EmailController
                     'Ce lien de vérification est invalide, expiré ou déjà utilisé.'
                 );
 
-                $this->app->redirect('/connexion');
+                $this->app->redirect($but);
                 return;
             }
 
@@ -119,7 +131,7 @@ class EmailController
                 'Votre adresse e-mail a été vérifiée avec succès. Vous pouvez maintenant vous connecter.'
             );
 
-            $this->app->redirect('/connexion');
+            $this->app->redirect($but);
 
         } catch (\Throwable $th) {
             error_log($th->getMessage());
@@ -129,7 +141,7 @@ class EmailController
                 'Une erreur est survenue pendant la vérification de votre adresse e-mail.'
             );
 
-            $this->app->redirect('/connexion');
+            $this->app->redirect($but);
         }
     }
 }
