@@ -135,6 +135,9 @@ $router->group('', function (Router $router) use ($app) {
     $router->group('/password', function (Router $router) {
         $router->get('', [PasswordController::class, 'index']);
         $router->post('', [PasswordController::class, 'indexControl']);
+
+        // Formulaire de modification
+        $router->get('/form', [PasswordController::class, 'form']);
     });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);
