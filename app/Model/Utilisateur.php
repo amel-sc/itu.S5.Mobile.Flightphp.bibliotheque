@@ -163,7 +163,8 @@ class Utilisateur
             $data['id_langue']
         ]);
 
-        return $stmt->rowCount();
+        // Identifiant du nouvel utilisateur (0 si rien n'a été inséré)
+        return $stmt->rowCount() > 0 ? (int) $this->db->lastInsertId() : 0;
     }
 
     // function to verify if utilisateur email exist

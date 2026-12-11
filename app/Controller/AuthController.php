@@ -97,7 +97,7 @@ class AuthController
         // Un nouvel inscrit est toujours adhérent (jamais un rôle choisi par le client)
         $role = $this->role->findByNom(Auth::ROLE_ADHERENT);
 
-        $this->utilisateur->new([
+        $idNouveau = $this->utilisateur->new([
             'email' => $old['email'],
             'nom' => $old['nom'],
             'prenom' => $old['prenom'],
@@ -105,6 +105,17 @@ class AuthController
             'id_role' => $role['id'],
             'mdp' => $data['mdp']
         ]);
+
+        // Journal : l'auteur est le nouvel inscrit lui-même
+        if ($idNouveau > 0) {
+            $this->journal->enregistrer(AuditLog::CREATION, $idNouveau, 'utilisateur', $idNouveau, [
+                'email' => $old['email'],
+                'nom' => $old['nom'],
+                'prenom' => $old['prenom'],
+                'role' => Auth::ROLE_ADHERENT,
+                'origine' => 'inscription',
+            ]);
+        }
 
         FlashData::setFlash('connexion-succes', 'Compte créé : vous pouvez vous connecter.');
 

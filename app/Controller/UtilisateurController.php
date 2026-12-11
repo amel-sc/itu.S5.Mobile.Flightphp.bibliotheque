@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Utils\Auth;
 use App\Utils\FlashData;
+use App\Model\AuditLog;
 use App\Model\Utilisateur;
 use App\Model\Langue;
 use App\Model\Role;
@@ -15,18 +17,24 @@ class UtilisateurController
     private Utilisateur $utilisateur;
     private Langue $langue;
     private Role $role;
+    private Auth $auth;
+    private AuditLog $journal;
 
     public function __construct(
         Engine $app, 
         Utilisateur $utilisateur,
         Langue $langue,
-        Role $role
+        Role $role,
+        Auth $auth,
+        AuditLog $journal
     )
     {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
         $this->role = $role;
+        $this->auth = $auth;
+        $this->journal = $journal;
     }
 
     // function to control userForm
@@ -72,7 +80,8 @@ class UtilisateurController
         }
 
         // role existante
-        if (!$this->role->findById($old['role'])) {
+        $role = $this->role->findById($old['role']);
+        if (!$role) {
             $this->newUserError("Une erreur s'est produite lors de l'inscription.", $old);
             return;
         }
@@ -83,7 +92,7 @@ class UtilisateurController
             return;
         }
 
-        $this->utilisateur->new([
+        $idNouveau = $this->utilisateur->new([
             'email' => $old['email'],
             'nom' => $old['nom'],
             'prenom' => $old['prenom'],
@@ -91,6 +100,16 @@ class UtilisateurController
             'id_role' => $old['role'],
             'mdp' => $data['mdp']
         ]);
+
+        // Journal : jamais le mot de passe, seulement l'identité et le rôle donné
+        if ($idNouveau > 0) {
+            $this->journal->enregistrer(AuditLog::CREATION, $this->auth->id(), 'utilisateur', $idNouveau, [
+                'email' => $old['email'],
+                'nom' => $old['nom'],
+                'prenom' => $old['prenom'],
+                'role' => (string) $role['nom'],
+            ]);
+        }
 
         FlashData::setFlash('succes', 'Utilisateur créé avec succès.');
 
@@ -148,7 +167,13 @@ class UtilisateurController
         }
 
         // restore user
-        $this->utilisateur->restoreById($id);
+        if ($this->utilisateur->restoreById($id) > 0) {
+            $this->journal->enregistrer(AuditLog::RESTAURATION, $this->auth->id(), 'utilisateur', (int) $id, [
+                'email' => (string) $utilisateur['email'],
+                'nom' => (string) $utilisateur['nom'],
+                'prenom' => (string) $utilisateur['prenom'],
+            ]);
+        }
 
         FlashData::setFlash("succes", "Utilisateur restauré avec succès.");
         $this->app->redirect('/user');
@@ -179,8 +204,16 @@ class UtilisateurController
             return;
         }
 
-        // delete user
-        $this->utilisateur->deleteById($id);
+        // delete user (suppression logique : deleted_at)
+        if ($this->utilisateur->deleteById($id) > 0) {
+            $this->journal->enregistrer(AuditLog::SUPPRESSION, $this->auth->id(), 'utilisateur', (int) $id, [
+                'type' => AuditLog::SUPPRESSION_LOGIQUE,
+                'email' => (string) $utilisateur['email'],
+                'nom' => (string) $utilisateur['nom'],
+                'prenom' => (string) $utilisateur['prenom'],
+                'role' => (string) ($utilisateur['role'] ?? ''),
+            ]);
+        }
 
         FlashData::setFlash("succes", "Utilisateur supprimé avec succès.");
         $this->app->redirect('/user');

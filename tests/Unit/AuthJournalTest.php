@@ -65,11 +65,15 @@ class AuthJournalTest extends TestCase
 
         $role = $this->createMock(Role::class);
         $role->method('findById')->willReturn(['id' => 3, 'nom' => 'adherent']);
+        $role->method('findByNom')->willReturn(['id' => 3, 'nom' => 'adherent']);
+
+        $langue = $this->createMock(Langue::class);
+        $langue->method('findById')->willReturn(['id' => 1, 'nom' => 'Français']);
 
         return new AuthController(
             $app,
             $this->utilisateurs,
-            $this->createMock(Langue::class),
+            $langue,
             $role,
             $this->auth,
             $this->journal
@@ -170,5 +174,30 @@ class AuthJournalTest extends TestCase
         $this->controleur()->deconnexion();
 
         $this->assertSame(['journal', 'deconnexion'], $ordre);
+    }
+
+    public function testInscriptionEstEnregistreeCommeCreation(): void
+    {
+        $this->utilisateurs->method('findByEmail')->willReturn(false);
+        $this->utilisateurs->method('new')->willReturn(15);
+
+        // L'auteur est le nouvel inscrit (15), jamais le mot de passe
+        $this->journal->expects($this->once())
+            ->method('enregistrer')
+            ->with(AuditLog::CREATION, 15, 'utilisateur', 15, [
+                'email' => 'jeanne@exemple.com',
+                'nom' => 'Rakoto',
+                'prenom' => 'Jeanne',
+                'role' => 'adherent',
+                'origine' => 'inscription',
+            ]);
+
+        $this->controleur([
+            'email' => 'jeanne@exemple.com',
+            'nom' => 'Rakoto',
+            'prenom' => 'Jeanne',
+            'langue' => '1',
+            'mdp' => 'MotDePasse123',
+        ])->inscription();
     }
 }
