@@ -151,6 +151,7 @@ $router->group('', function (Router $router) use ($app) {
     // =====================================
     $router->group('/email', function (Router $router) {
         $router->get('/verify', [EmailController::class, 'verify']);
+        $router->post('/ask-token', [EmailController::class, 'askEmailToken']);
     });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

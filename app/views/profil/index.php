@@ -16,8 +16,8 @@ $champs = [
 ?>
 
 <div class="container-fluid">
-    <div class="d-flex align-items-center justify-content-between">
-        <h1 class="mb-4">Profil utilisateur</h1>
+    <div class="mb-3 d-flex align-items-center justify-content-between">
+        <h1>Profil utilisateur</h1>
         <div class="d-flex align-items-center gap-2">
             <a href="/profil/form" type="button" class="btn btn-primary">
                 Modifier profil
@@ -28,7 +28,7 @@ $champs = [
         </div>
     </div>
 
-    <div class="card col">
+    <div class="card col mb-3">
         <div class="card-header">
             <h2 class="h5 mb-0"><?= $e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h2>
         </div>
@@ -48,6 +48,15 @@ $champs = [
             </dl>
         </div>
     </div>
+
+    <?php if ($utilisateur['email_verified_at'] == null) { ?>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <form id="formConfirmation" action="/email/ask-token" method="post">
+                <input type="hidden" name="email" value="<?= $utilisateur['email'] ?>">
+                <button class="btn btn-primary" type="submit">Vérifier mon email</button>
+            </form>
+        </div>
+    <?php } ?>
 </div>
 
 <?php require __DIR__ . '/../layouts/html-foot.php' ?>

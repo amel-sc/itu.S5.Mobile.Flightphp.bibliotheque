@@ -55,7 +55,7 @@ class EmailController
             if ($token === null) {
                 FlashData::setFlash(
                     'profil-success',
-                    'Si un compte correspond à cette adresse, un lien de réinitialisation sera envoyé.'
+                    'Si un compte correspond à cette adresse, un lien de vérification sera envoyé.'
                 );
 
                 $this->app->redirect('/profil');
@@ -68,6 +68,8 @@ class EmailController
             $this->app->render('profil/verify', [
                 'titre' => 'Vérifier l\'email - Bibliothèque',
                 'link' => $link,
+                'erreur' => FlashData::getFlash('profil-error'),
+                'succes' => FlashData::getFlash('profil-success'),
             ]);
 
         } catch (\Throwable $th) {
