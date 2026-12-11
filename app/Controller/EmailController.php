@@ -128,7 +128,7 @@ class EmailController
 
             FlashData::setFlash(
                 'email-success',
-                'Votre adresse e-mail a été vérifiée avec succès. Vous pouvez maintenant vous connecter.'
+                'Votre adresse e-mail a été vérifiée avec succès.'
             );
 
             $this->app->redirect($but);

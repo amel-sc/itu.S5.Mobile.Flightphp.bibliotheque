@@ -299,7 +299,7 @@ class Token
     {
         // 1. Rechercher l'utilisateur
         $sql = "
-            SELECT id
+            SELECT *
             FROM utilisateur
             WHERE email = ?
             AND deleted_at IS NULL
@@ -335,6 +335,13 @@ class Token
         }
 
         $idType = (int) $type['id'];
+
+        // verifier si le token à créer est pour l'email
+        if ($user['email_verified_at'] != null && $typeToken == 'verification-email') {
+            throw new \RuntimeException(
+                "Votre email est déjà vérifié"
+            );
+        }
 
         // 3. Générer un token sécurisé
         $token = bin2hex(random_bytes(32));
