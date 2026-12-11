@@ -10,6 +10,7 @@ $menuGestion = [
     ['Catalogue', '/livres', 'livre'],
     ['Prêts', '/prets', 'pret'],
     ['Nouveau prêt', '/prets/nouveau', 'ajouter'],
+    ['Corbeille', '/corbeille', 'corbeille'],
     ['Profil', '/profil', 'utilisateurs']
 ];
 

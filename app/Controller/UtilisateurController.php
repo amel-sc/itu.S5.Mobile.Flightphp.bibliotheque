@@ -166,16 +166,23 @@ class UtilisateurController
             return;
         }
 
-        // restore user
-        if ($this->utilisateur->restoreById($id) > 0) {
-            $this->journal->enregistrer(AuditLog::RESTAURATION, $this->auth->id(), 'utilisateur', (int) $id, [
-                'email' => (string) $utilisateur['email'],
-                'nom' => (string) $utilisateur['nom'],
-                'prenom' => (string) $utilisateur['prenom'],
-            ]);
+        // restore user : ses prêts lui sont rattachés grâce à leur email
+        $resultat = $this->utilisateur->restaurer((int) $id);
+
+        if (!$resultat['succes']) {
+            FlashData::setFlash("erreur", $resultat['message']);
+            $this->app->redirect('/user');
+            return;
         }
 
-        FlashData::setFlash("succes", "Utilisateur restauré avec succès.");
+        $this->journal->enregistrer(AuditLog::RESTAURATION, $this->auth->id(), 'utilisateur', (int) $id, [
+            'email' => (string) $utilisateur['email'],
+            'nom' => (string) $utilisateur['nom'],
+            'prenom' => (string) $utilisateur['prenom'],
+            'prets_rattaches' => $resultat['prets'],
+        ]);
+
+        FlashData::setFlash("succes", $resultat['message']);
         $this->app->redirect('/user');
     }
 
@@ -204,18 +211,26 @@ class UtilisateurController
             return;
         }
 
-        // delete user (suppression logique : deleted_at)
-        if ($this->utilisateur->deleteById($id) > 0) {
-            $this->journal->enregistrer(AuditLog::SUPPRESSION, $this->auth->id(), 'utilisateur', (int) $id, [
-                'type' => AuditLog::SUPPRESSION_LOGIQUE,
-                'email' => (string) $utilisateur['email'],
-                'nom' => (string) $utilisateur['nom'],
-                'prenom' => (string) $utilisateur['prenom'],
-                'role' => (string) ($utilisateur['role'] ?? ''),
-            ]);
+        // delete user (corbeille) : refusé s'il a des prêts en cours,
+        // sinon ses prêts sont détachés (id_utilisateur NULL, email conservé)
+        $resultat = $this->utilisateur->mettreEnCorbeille((int) $id);
+
+        if (!$resultat['succes']) {
+            FlashData::setFlash("erreur", $resultat['message']);
+            $this->app->redirect('/user');
+            return;
         }
 
-        FlashData::setFlash("succes", "Utilisateur supprimé avec succès.");
+        $this->journal->enregistrer(AuditLog::SUPPRESSION, $this->auth->id(), 'utilisateur', (int) $id, [
+            'type' => AuditLog::SUPPRESSION_LOGIQUE,
+            'email' => (string) $utilisateur['email'],
+            'nom' => (string) $utilisateur['nom'],
+            'prenom' => (string) $utilisateur['prenom'],
+            'role' => (string) ($utilisateur['role'] ?? ''),
+            'prets_detaches' => $resultat['prets'],
+        ]);
+
+        FlashData::setFlash("succes", $resultat['message']);
         $this->app->redirect('/user');
     }
 

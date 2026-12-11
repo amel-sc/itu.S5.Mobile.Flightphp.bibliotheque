@@ -141,10 +141,12 @@ class Livre
             p.date_retour_prevue,
             sp.nom AS statut,
             u.nom AS nom_adherent,
-            u.prenom AS prenom_adherent
+            u.prenom AS prenom_adherent,
+            p.email_emprunteur
         FROM pret p
         INNER JOIN statut_pret sp ON sp.id = p.id_statut
-        INNER JOIN utilisateur u ON u.id = p.id_utilisateur
+        -- LEFT JOIN : un prêt dont l'emprunteur est dans la corbeille reste dans l'historique
+        LEFT JOIN utilisateur u ON u.id = p.id_utilisateur
         WHERE p.id_livre = :idLivre
         ORDER BY p.date_pret DESC";
 
@@ -271,5 +273,127 @@ class Livre
             'succes' => false,
             'message' => 'Livre introuvable ou déjà supprimé.'
         ];
+    }
+
+    // =========================================================
+    // Corbeille : livres dont deleted_at est rempli
+    // =========================================================
+
+    /**
+     * Livres de la corbeille, les derniers supprimés en premier.
+     * nb_prets : prêts qui le citent (suppression définitive refusée si > 0).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listerCorbeille(): array
+    {
+        $sql = "SELECT
+                l.id,
+                l.isbn,
+                l.titre,
+                l.deleted_at,
+                a.nom AS nom_auteur,
+                a.prenom AS prenom_auteur,
+                (SELECT COUNT(*) FROM pret p WHERE p.id_livre = l.id) AS nb_prets
+            FROM livre l
+            LEFT JOIN auteur a ON a.id = l.id_auteur
+            WHERE l.deleted_at IS NOT NULL
+            ORDER BY l.deleted_at DESC, l.id DESC";
+
+        $stmt = $this->db->query($sql);
+
+        if ($stmt === false) {
+            return [];
+        }
+
+        /** @var list<array<string, mixed>> $livres */
+        $livres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $livres;
+    }
+
+    /**
+     * Livre de la corbeille (null s'il n'existe pas ou n'est pas supprimé).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function trouverDansCorbeille(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT id, isbn, titre FROM livre WHERE id = :id AND deleted_at IS NOT NULL'
+        );
+        $stmt->execute([':id' => $id]);
+        $livre = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($livre) ? $livre : null;
+    }
+
+    /**
+     * Restaure un livre de la corbeille.
+     * Rien à rattacher : ses prêts pointent toujours vers lui (id_livre).
+     *
+     * @return array{succes: bool, message: string}
+     */
+    public function restaurer(int $id): array
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE livre SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL'
+        );
+        $stmt->execute([':id' => $id]);
+
+        if ($stmt->rowCount() === 0) {
+            return ['succes' => false, 'message' => 'Livre introuvable ou déjà restauré.'];
+        }
+
+        return ['succes' => true, 'message' => 'Le livre a été restauré avec succès.'];
+    }
+
+    /**
+     * Supprime définitivement un livre de la corbeille.
+     * Refusé si un prêt le cite : l'historique des prêts doit rester complet.
+     *
+     * @return array{succes: bool, message: string}
+     */
+    public function supprimerDefinitivement(int $id): array
+    {
+        try {
+            $this->db->beginTransaction();
+
+            // 1. Le livre doit être dans la corbeille
+            if ($this->trouverDansCorbeille($id) === null) {
+                $this->db->rollBack();
+
+                return ['succes' => false, 'message' => 'Livre introuvable dans la corbeille.'];
+            }
+
+            // 2. Refus si des prêts le citent
+            $stmt = $this->db->prepare('SELECT COUNT(*) FROM pret WHERE id_livre = :id');
+            $stmt->execute([':id' => $id]);
+            $prets = (int) $stmt->fetchColumn();
+
+            if ($prets > 0) {
+                $this->db->rollBack();
+
+                return [
+                    'succes' => false,
+                    'message' => 'Impossible de supprimer définitivement ce livre : il apparaît dans '
+                        . $prets . ' prêt(s). Il reste dans la corbeille pour garder l\'historique des prêts.',
+                ];
+            }
+
+            // 3. Suppression définitive
+            $stmt = $this->db->prepare('DELETE FROM livre WHERE id = :id AND deleted_at IS NOT NULL');
+            $stmt->execute([':id' => $id]);
+
+            $this->db->commit();
+
+            return ['succes' => true, 'message' => 'Le livre a été supprimé définitivement.'];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            return ['succes' => false, 'message' => 'Une erreur est survenue lors de la suppression définitive.'];
+        }
     }
 }
