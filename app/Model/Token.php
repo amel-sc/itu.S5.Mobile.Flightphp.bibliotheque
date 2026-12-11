@@ -24,7 +24,7 @@ class Token
             FROM token t
             INNER JOIN type_token tt ON tt.id = t.id_type
             WHERE t.token_hash = ?
-            AND tt.nom = 'reset_password'
+            AND tt.nom = 'reset-password'
             AND t.expire_le > ?
             AND t.utilise_le IS NULL
         ";
