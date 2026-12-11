@@ -11,6 +11,7 @@ $champs = [
     'Langue' => $utilisateur['langue'],
     // CURRENT_TIMESTAMP de SQLite est en UTC
     'Inscrit le' => date('d/m/Y', strtotime($utilisateur['date_creation'])),
+    'Email vérifier le' => date('d/m/Y h:i:s', strtotime($utilisateur['email_verified_at'])) ?? '',
 ];
 ?>
 
