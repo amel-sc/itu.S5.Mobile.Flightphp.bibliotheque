@@ -134,10 +134,7 @@ class AuthController
         $link = 'http://localhost:8000/email/verify?token='
                 . urlencode($token);
 
-        $this->app->render('auth/connexion', [
-            'titre' => 'Connexion',
-            'link'=> $link 
-        ]);
+        $this->app->redirect('/connexion?link='.$link);
     }
 
     // Page d'inscription
