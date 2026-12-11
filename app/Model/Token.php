@@ -15,6 +15,92 @@ class Token
         $this->db = $db;
     }
 
+    // function to reset password of utilisateur
+    public function resetPassword(
+        string $token,
+        string $passwordHash
+    ): bool {
+        $tokenHash = hash('sha256', $token);
+        $now = date('Y-m-d H:i:s');
+
+        try {
+            $this->db->beginTransaction();
+
+            // Vérifier le token
+            $sql = "
+                SELECT t.id, t.id_utilisateur
+                FROM token t
+                INNER JOIN type_token tt ON tt.id = t.id_type
+                WHERE t.token_hash = ?
+                AND tt.nom = 'reset-password'
+                AND t.expire_le > ?
+                AND t.utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$tokenHash, $now]);
+
+            $tokenData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$tokenData) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Modifier le mot de passe de l'utilisateur
+            $sql = "
+                UPDATE utilisateur
+                SET mdp = ?
+                WHERE id = ?
+                AND deleted_at IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+
+            $stmt->execute([
+                $passwordHash,
+                $tokenData['id_utilisateur']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Marquer le token comme utilisé
+            $sql = "
+                UPDATE token
+                SET utilise_le = ?
+                WHERE id = ?
+                AND utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+
+            $stmt->execute([
+                $now,
+                $tokenData['id']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+
+            return true;
+
+        } catch (\Throwable $th) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $th;
+        }
+    }
+
+    // function to verify if token is valid
     public function verifyToken(string $token): ?array
     {
         $tokenHash = hash('sha256', $token);
