@@ -54,7 +54,7 @@
         Pas encore de compte ? <a href="/inscription">Créer un compte</a>
     </p>
     <p class="text-center text-secondary mb-0">
-        Réinitialiser le mot de passe ? <a href="/password">Réinitialiser</a>
+        Mot de passe oublié ? <a href="/password">Réinitialiser le mot de passe</a>
     </p>
 </form>
 
