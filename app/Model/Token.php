@@ -137,7 +137,7 @@ class Token
             // Compter les demandes des 15 dernières minutes
             $sql = "
                 SELECT COUNT(*)
-                FROM password_reset_requests
+                FROM token_requests
                 WHERE email_hash = ?
                 AND id_type_token = ?
                 AND requested_at >= ?
@@ -156,7 +156,7 @@ class Token
 
             // Enregistrer cette nouvelle demande
             $sql = "
-                INSERT INTO password_reset_requests (
+                INSERT INTO token_requests (
                     email_hash,
                     id_type_token,
                     requested_at
