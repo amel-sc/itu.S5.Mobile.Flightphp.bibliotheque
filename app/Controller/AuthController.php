@@ -114,7 +114,7 @@ class AuthController
         $this->app->render('auth/inscription', [
             'titre' => 'Inscription',
             'langues' => $this->langue->findAll(),
-            'erreur' => FlashData::getFlash('inscription-error'),
+            'messageErreur' => FlashData::getFlash('inscription-error'),
             'old' => FlashData::getOldInput(),
         ]);
     }
@@ -149,6 +149,7 @@ class AuthController
         $role = $this->role->findById($user['id_role']);
         $_SESSION['role_user'] = $role['nom'];
 
+        FlashData::setFlash('succes', 'Connexion réussie. Bienvenue !');
         $this->app->redirect('/home');
     }
 
@@ -162,8 +163,8 @@ class AuthController
 
         $this->app->render('auth/connexion', [
             'titre' => 'Connexion',
-            'erreur' => FlashData::getFlash('connexion-error'),
-            'succes' => FlashData::getFlash('connexion-succes'),
+            'messageErreur' => FlashData::getFlash('connexion-error'),
+            'messageFlash' => FlashData::getFlash('connexion-succes'),
             'old' => FlashData::getOldInput(),
         ]);
     }

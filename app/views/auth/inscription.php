@@ -3,12 +3,6 @@
 <h1 class="mb-1">Créer un compte</h1>
 <p class="text-secondary mb-4">Inscrivez-vous comme adhérent pour emprunter des livres.</p>
 
-<?php if (!empty($erreur)) { ?>
-    <div class="alert alert-danger" role="alert">
-        <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php } ?>
-
 <form action="/inscription" method="post" class="form-inline">
     <div class="row g-3 mb-3">
         <div class="col-sm-6">

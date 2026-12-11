@@ -86,7 +86,9 @@ class LivreController
             'idGenre' => $idGenre,
             'disponible' => $disponible,
             'tri' => $tri,
-            'ordre' => $ordre
+            'ordre' => $ordre,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
     // Afficher les détails d'un livre
@@ -114,7 +116,9 @@ class LivreController
             'titre' => $livre['titre'],
             'livre' => $livre,
             'aDejaEmprunte' => $aDejaEmprunte,
-            'historiquePrets' => $historiquePrets
+            'historiquePrets' => $historiquePrets,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
 
@@ -159,6 +163,7 @@ class LivreController
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
                 'jeton' => $this->nouveauJeton(),
+                'messageErreur' => 'Ce formulaire a déjà été envoyé ou a expiré.',
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -192,6 +197,7 @@ class LivreController
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
                 'jeton' => $this->nouveauJeton(),
+                'messageErreur' => "Le livre n'a pas été enregistré : vérifiez les champs en rouge.",
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -275,6 +281,7 @@ class LivreController
                 'action' => '/gestion/livres/' . $id . '/modifier',
                 'donnees' => $donnees,
                 'erreurs' => $erreurs,
+                'messageErreur' => "Le livre n'a pas été modifié : vérifiez les champs en rouge.",
                 'auteurs' => $this->auteur->getAll(),
                 'genres' => $this->genre->getAll()
             ]);
@@ -283,6 +290,7 @@ class LivreController
 
         $this->livre->modifier($id, $donnees);
 
+        FlashData::setFlash('succes', 'Le livre a été modifié avec succès.');
         $this->app->redirect('/livres/' . $id);
     }
 
@@ -303,10 +311,12 @@ class LivreController
 
         // Afficher le résultat
         if ($resultat['succes']) {
+            FlashData::setFlash('succes', 'Le livre a été supprimé avec succès.');
             $this->app->redirect('/livres');
             return;
         }
 
-        $this->app->halt(400, $resultat['message']);
+        FlashData::setFlash('erreur', $resultat['message']);
+        $this->app->redirect('/livres/' . $id);
     }
 }

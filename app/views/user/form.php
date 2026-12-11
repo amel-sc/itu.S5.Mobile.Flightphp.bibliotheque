@@ -10,14 +10,6 @@
         <h1>Créer un utilisateur</h1>
     </div>
 
-    <?php if (!empty($erreur)) { ?>
-        <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
-    <?php } ?>
-
-    <?php if (!empty($succes)) { ?>
-        <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
-    <?php } ?>
-
     <form action="/user/form" method="post" class="form-large">
         <div class="row g-3 mb-3">
             <div class="col-sm-6">

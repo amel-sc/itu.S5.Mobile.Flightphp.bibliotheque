@@ -5,13 +5,6 @@
 <div class="container-fluid">
     <h1 class="mb-4">Modifier mon mot de passe</h1>
 
-    <?php if (!empty($erreur)) { ?>
-        <div class="alert alert-danger" role="alert"><?= $e($erreur) ?></div>
-    <?php } ?>
-    <?php if (!empty($succes)) { ?>
-        <div class="alert alert-success" role="alert"><?= $e($succes) ?></div>
-    <?php } ?>
-
     <form action="/profil/form/mdp" method="post" class="form-large">
         <div class="mb-4">
             <label for="old-pwd-input" class="form-label">Ancien mot de passe</label>

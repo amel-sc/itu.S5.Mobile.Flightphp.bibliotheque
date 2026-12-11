@@ -3,18 +3,6 @@
 <h1 class="mb-1">Connexion</h1>
 <p class="text-secondary mb-4">Accédez à vos prêts et à la gestion de la bibliothèque.</p>
 
-<?php if (!empty($succes)) { ?>
-    <div class="alert alert-success" role="alert">
-        <?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php } ?>
-
-<?php if (!empty($erreur)) { ?>
-    <div class="alert alert-danger" role="alert">
-        <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php } ?>
-
 <form action="/connexion" method="post" class="form-inline">
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>

@@ -9,6 +9,7 @@ use App\Model\Livre;
 use App\Model\Utilisateur;
 use App\Helpers\Pagination;
 use App\Utils\Auth;
+use App\Utils\FlashData;
 use flight\Engine;
 
 class PretController
@@ -103,7 +104,9 @@ class PretController
             'dateDebut' => $dateDebut,
             'dateFin' => $dateFin,
             'tri' => $tri,
-            'ordre' => $ordre
+            'ordre' => $ordre,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
 
@@ -125,7 +128,9 @@ class PretController
 
         $this->app->render('prets/detail', [
             'titre' => 'Détails du prêt',
-            'pret' => $pret
+            'pret' => $pret,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
 
@@ -153,6 +158,7 @@ class PretController
             'adherents' => $adherents,
             'titre' => 'Nouveau prêt',
             'idLivreSelectionne' => $idLivreSelectionne,
+            'messageErreur' => FlashData::getFlash('erreur')
         ]);
     }
 
@@ -167,7 +173,8 @@ class PretController
         $idBibliothecaire = $this->auth->id();
 
         if ($idLivre <= 0 || $idUtilisateur <= 0) {
-            $this->app->halt(400, 'Veuillez sélectionner un adhérent et un livre valides.');
+            FlashData::setFlash('erreur', 'Veuillez sélectionner un adhérent et un livre valides.');
+            $this->app->redirect('/prets/nouveau');
             return;
         }
 
@@ -178,10 +185,12 @@ class PretController
         );
 
         if (!$resultat['succes']) {
-            $this->app->halt(400, $resultat['message']);
+            FlashData::setFlash('erreur', $resultat['message']);
+            $this->app->redirect('/prets/nouveau');
             return;
         }
 
+        FlashData::setFlash('succes', 'Le prêt a été enregistré avec succès.');
         $this->app->redirect('/prets');
     }
     // Enregistrer le retour d'un livre
@@ -191,17 +200,20 @@ class PretController
 
         $donnees = $this->app->request()->data->getData();
         if (($donnees['confirmer_retour'] ?? '') !== '1') {
-            $this->app->halt(400, 'Veuillez confirmer la réception du livre.');
+            FlashData::setFlash('erreur', 'Veuillez confirmer la réception du livre.');
+            $this->app->redirect('/prets/' . $id);
             return;
         }
 
         $resultat = $this->pret->retourner($id);
 
         if (!$resultat) {
-            $this->app->halt(400, 'Impossible de retourner ce prêt.');
+            FlashData::setFlash('erreur', 'Impossible de retourner ce prêt.');
+            $this->app->redirect('/prets/' . $id);
             return;
         }
 
+        FlashData::setFlash('succes', 'Le retour du livre a été enregistré avec succès.');
         $this->app->redirect('/prets/' . $id);
     }
 }
