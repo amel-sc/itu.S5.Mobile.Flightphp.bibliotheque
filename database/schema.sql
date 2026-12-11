@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     FOREIGN KEY (id_langue) REFERENCES langue(id) ON DELETE RESTRICT
 );
 
+ALTER TABLE utilisateur
+ADD COLUMN email_verified_at TEXT DEFAULT NULL;
+
 -- =========================================
 -- 4. TABLE GENRE
 -- =========================================
