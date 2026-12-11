@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     FOREIGN KEY (id_langue) REFERENCES langue(id) ON DELETE RESTRICT
 );
 
+ALTER TABLE utilisateur
+ADD COLUMN email_verified_at TEXT DEFAULT NULL;
+
 -- =========================================
 -- 4. TABLE GENRE
 -- =========================================
@@ -157,12 +160,16 @@ CREATE TABLE IF NOT EXISTS token (
 );
 
 -- =========================================
+-- 10. TABLE TOKEN REQUEST
 -- 10 bis. TABLE PASSWORD_RESET_REQUESTS
 -- =========================================
-CREATE TABLE IF NOT EXISTS password_reset_requests (
+CREATE TABLE IF NOT EXISTS token_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_type_token INTEGER NOT NULL,
     email_hash TEXT NOT NULL,
-    requested_at TEXT NOT NULL
+    requested_at TEXT NOT NULL,
+
+    FOREIGN KEY (id_type_token) REFERENCES type_token(id) ON DELETE RESTRICT
 );
 
 -- =========================================

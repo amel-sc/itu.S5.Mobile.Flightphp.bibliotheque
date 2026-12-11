@@ -3,6 +3,30 @@
 <h1 class="mb-1">Connexion</h1>
 <p class="text-secondary mb-4">Accédez à vos prêts et à la gestion de la bibliothèque.</p>
 
+<?php if (!empty($erreurEmail)) { ?>
+    <div class="alert alert-danger" role="alert">
+        <?= htmlspecialchars($erreurEmail, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
+
+<?php if (!empty($succesEmail)) { ?>
+    <div class="alert alert-success" role="alert">
+        <?= htmlspecialchars($succesEmail, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
+
+<?php $link = $_GET['link'] ?? '' ?>
+
+<?php if (!empty($link)) { ?>
+   <div class="alert alert-success text-break">
+        <p>Votre lien dev vérification d'email :</p>
+
+        <a href="<?= htmlspecialchars($link) ?>">
+            <?= htmlspecialchars($link) ?>
+        </a>
+    </div>
+<?php } ?>
+
 <form action="/connexion" method="post" class="form-inline">
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -30,7 +54,7 @@
         Pas encore de compte ? <a href="/inscription">Créer un compte</a>
     </p>
     <p class="text-center text-secondary mb-0">
-        Réinitialiser le mot de passe ? <a href="/password">Réinitialiser</a>
+        Mot de passe oublié ? <a href="/password">Réinitialiser le mot de passe</a>
     </p>
 </form>
 

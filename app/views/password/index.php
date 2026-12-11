@@ -21,7 +21,7 @@
         <a href="/connexion" class="btn btn-outline-secondary">Annuler</a>
     </form>
 <?php } else { ?>
-    <div class="alert alert-success">
+    <div class="alert alert-success text-break">
         <p>Votre lien de réinitialisation :</p>
 
         <a href="<?= htmlspecialchars($link) ?>">

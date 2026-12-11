@@ -20,6 +20,7 @@ use App\Controller\AuditLogController;
 use App\Controller\CorbeilleController;
 use App\Controller\UtilisateurController;
 use App\Controller\PasswordController;
+use App\Controller\EmailController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
@@ -154,6 +155,14 @@ $router->group('', function (Router $router) use ($app) {
         // Formulaire de modification
         $router->get('/form', [PasswordController::class, 'form']);
         $router->post('/form', [PasswordController::class, 'formControl']);
+    });
+
+    // =====================================
+    // EMAIL
+    // =====================================
+    $router->group('/email', function (Router $router) {
+        $router->get('/verify', [EmailController::class, 'verify']);
+        $router->post('/ask-token', [EmailController::class, 'askEmailToken']);
     });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);
