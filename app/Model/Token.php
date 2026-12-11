@@ -15,6 +15,88 @@ class Token
         $this->db = $db;
     }
 
+    // function to verify token of email
+    public function verifyEmail(string $token): bool
+    {
+        $tokenHash = hash('sha256', $token);
+        $now = date('Y-m-d H:i:s');
+
+        try {
+            $this->db->beginTransaction();
+
+            // Vérifier le token de vérification d'email
+            $sql = "
+                SELECT t.id, t.id_utilisateur
+                FROM token t
+                INNER JOIN type_token tt ON tt.id = t.id_type
+                WHERE t.token_hash = ?
+                AND tt.nom = 'verification-email'
+                AND t.expire_le > ?
+                AND t.utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$tokenHash, $now]);
+
+            $tokenData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$tokenData) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Mettre à jour la vérification de l'email
+            $sql = "
+                UPDATE utilisateur
+                SET email_verified_at = ?
+                WHERE id = ?
+                AND deleted_at IS NULL
+                AND email_verified_at IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                $now,
+                $tokenData['id_utilisateur']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Marquer le token comme utilisé
+            $sql = "
+                UPDATE token
+                SET utilise_le = ?
+                WHERE id = ?
+                AND utilise_le IS NULL
+            ";
+
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                $now,
+                $tokenData['id']
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+
+            return true;
+
+        } catch (\Throwable $th) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $th;
+        }
+    }
+
     // function to count and save number of password request modif
     public function registerPasswordResetRequest(string $email): bool
     {
