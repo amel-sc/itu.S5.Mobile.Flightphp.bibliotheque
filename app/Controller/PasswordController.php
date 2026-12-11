@@ -155,7 +155,6 @@ class PasswordController
                 'titre' => 'Modifier le mot de passe - Bibliothèque',
                 'token' => $token,
                 'erreur' => FlashData::getFlash('password-error'),
-                'succes' => FlashData::getFlash('connexion-success'),
             ]);
 
         } catch (\Throwable $th) {
