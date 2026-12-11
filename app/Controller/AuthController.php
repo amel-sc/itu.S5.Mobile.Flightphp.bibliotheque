@@ -124,7 +124,7 @@ class AuthController
         FlashData::setFlash('connexion-succes', 'Compte créé : vous pouvez vous connecter.');
 
         // generate token for email verification
-        $token = $this->token->createTokenByEmail($email, 'verification-email');
+        $token = $this->token->createTokenByEmail($old['email'], 'verification-email');
 
         if ($token === null) {
             $this->erreurInscription('Une erreur s\'est produite lors de la génération de token.', $old);
