@@ -17,6 +17,7 @@
 
 use App\Controller\AdherentController;
 use App\Controller\UtilisateurController;
+use App\Controller\PasswordController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
@@ -127,5 +128,12 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/user/form', [UtilisateurController::class, 'userFormControl']);
         // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
     }, [AdminMiddleware::class]);
+
+    // =====================================
+    // PASSWORD
+    // =====================================
+    $router->group('/password', function (Router $router) {
+        $router->get('', [PasswordController::class, 'index']);
+    });
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

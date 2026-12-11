@@ -38,8 +38,11 @@
         </button>
     </div>
 
-    <p class="text-center text-secondary mb-0">
+    <p class="text-center text-secondary mb-3">
         Pas encore de compte ? <a href="/inscription">Créer un compte</a>
+    </p>
+    <p class="text-center text-secondary mb-0">
+        Réinitialiser le mot de passe ? <a href="/password">Réinitialiser</a>
     </p>
 </form>
 
