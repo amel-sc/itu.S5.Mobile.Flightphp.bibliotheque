@@ -3,6 +3,18 @@
 <h1 class="mb-1">Connexion</h1>
 <p class="text-secondary mb-4">Accédez à vos prêts et à la gestion de la bibliothèque.</p>
 
+<?php if (!empty($erreurEmail = FlashData::getFlash('email-error'))) { ?>
+    <div class="alert alert-danger" role="alert">
+        <?= htmlspecialchars($erreurEmail, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
+
+<?php if (!empty($succesEmail = FlashData::getFlash('email-success'))) { ?>
+    <div class="alert alert-success" role="alert">
+        <?= htmlspecialchars($succesEmail, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php } ?>
+
 <?php $link = $_GET['link'] ?? '' ?>
 
 <?php if (!empty($link)) { ?>
