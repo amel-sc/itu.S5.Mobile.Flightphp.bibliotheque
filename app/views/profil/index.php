@@ -1,7 +1,7 @@
 <?php require __DIR__ . '/../layouts/html-head.php' ?>
 
 <?php
-$e = fn ($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+$e = fn ($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8'); 
 
 $champs = [
     'Nom' => $utilisateur['nom'],
@@ -11,7 +11,7 @@ $champs = [
     'Langue' => $utilisateur['langue'],
     // CURRENT_TIMESTAMP de SQLite est en UTC
     'Inscrit le' => date('d/m/Y', strtotime($utilisateur['date_creation'])),
-    'Email vérifier le' => date('d/m/Y h:i:s', strtotime($utilisateur['email_verified_at'])) ?? '',
+    'Email vérifier le' => $utilisateur['email_verified_at'] ? date('d/m/Y h:i:s', strtotime($utilisateur['email_verified_at'])) : null,
 ];
 ?>
 
@@ -37,7 +37,15 @@ $champs = [
             <dl class="row mb-0">
                 <?php foreach ($champs as $libelle => $valeur) { ?>
                     <dt class="col-sm-4"><?= $e($libelle) ?></dt>
-                    <dd class="col-sm-8"><?= $e($valeur) ?></dd>
+                    <?php if ($valeur == null) { ?>
+                        <dd class="col-sm-8">
+                            <a href="#" type="button" class="btn btn-primary">
+                                Vérifier l'email
+                            </a>
+                        </dd>
+                    <?php } else { ?>
+                        <dd class="col-sm-8"><?= $e($valeur) ?></dd>
+                    <?php } ?>
                 <?php } ?>
             </dl>
         </div>
