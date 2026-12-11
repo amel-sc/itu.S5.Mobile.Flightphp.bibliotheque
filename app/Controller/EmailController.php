@@ -19,6 +19,69 @@ class EmailController
         $this->token = $token;
     }
 
+    // Function to ask for email checking
+    public function askEmailToken(): void {
+        $data = $this->app->request()->data->getData();
+
+        $email = trim($data['email'] ?? '');
+
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            FlashData::setFlash(
+                'profil-error',
+                'Veuillez saisir une adresse e-mail valide.'
+            );
+
+            $this->app->redirect('/profil');
+            return;
+        }
+
+        try {
+            // Vérifier la limite de demandes
+            $allowed = $this->token->tokenRequest($email, 'verification-email');
+
+            if (!$allowed) {
+                FlashData::setFlash(
+                    'profil-error',
+                    'Trop de demandes. Veuillez réessayer dans 15 minutes.'
+                );
+
+                $this->app->redirect('/profil');
+                return;
+            }
+
+            // Générer le token
+            $token = $this->token->createTokenByEmail($email, 'verification-email');
+
+            if ($token === null) {
+                FlashData::setFlash(
+                    'profil-success',
+                    'Si un compte correspond à cette adresse, un lien de réinitialisation sera envoyé.'
+                );
+
+                $this->app->redirect('/profil');
+                return;
+            }
+
+            $link = 'http://localhost:8000/email/verify?token='
+                . urlencode($token);
+
+            $this->app->render('profil/verify', [
+                'titre' => 'Vérifier l\'email - Bibliothèque',
+                'link' => $link,
+            ]);
+
+        } catch (\Throwable $th) {
+            error_log($th->getMessage());
+
+            FlashData::setFlash(
+                'profil-error',
+                'Une erreur est survenue. Veuillez réessayer.'
+            );
+
+            $this->app->redirect('/profil');
+        }
+    } 
+
     // Function to verify email after clicking the link
     public function verify(): void
     {
