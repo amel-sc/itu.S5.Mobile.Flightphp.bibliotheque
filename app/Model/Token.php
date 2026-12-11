@@ -190,7 +190,7 @@ class Token
      *
      * @return string|null Le token en clair ou null si utilisateur introuvable.
      */
-    public function createTokenByEmail(string $email): ?string
+    public function createTokenByEmail(string $email, string $typeToken): ?string
     {
         // 1. Rechercher l'utilisateur
         $sql = "
@@ -219,13 +219,13 @@ class Token
         ";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['reset-password']);
+        $stmt->execute([$typeToken]);
 
         $type = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$type) {
             throw new \RuntimeException(
-                "Le type de token reset-password n'existe pas."
+                "Le type de token" . $typeToken . "n'existe pas."
             );
         }
 
