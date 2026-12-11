@@ -656,4 +656,5 @@ VALUES
 -- TYPE TOKEN
 -- =====================================
 INSERT INTO type_token (nom) VALUES
-('reset-password');
+('reset-password'),
+('verification-email');
