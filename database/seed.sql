@@ -515,6 +515,7 @@ INSERT INTO
     pret (
         id_livre,
         id_utilisateur,
+        email_emprunteur,
         id_bibliothecaire,
         date_pret,
         date_retour_prevue,
@@ -524,6 +525,7 @@ VALUES
     (
         1,
         3,
+        (SELECT email FROM utilisateur WHERE id = 3),
         2,
         date('now', '-3 days'),
         date('now', '+11 days'),
@@ -532,6 +534,7 @@ VALUES
     (
         2,
         4,
+        (SELECT email FROM utilisateur WHERE id = 4),
         2,
         date('now', '-5 days'),
         date('now', '+9 days'),
@@ -545,6 +548,7 @@ INSERT INTO
     pret (
         id_livre,
         id_utilisateur,
+        email_emprunteur,
         id_bibliothecaire,
         date_pret,
         date_retour_prevue,
@@ -554,6 +558,7 @@ VALUES
     (
         3,
         5,
+        (SELECT email FROM utilisateur WHERE id = 5),
         2,
         date('now', '-25 days'),
         date('now', '-11 days'),
@@ -562,6 +567,7 @@ VALUES
     (
         4,
         3,
+        (SELECT email FROM utilisateur WHERE id = 3),
         2,
         date('now', '-30 days'),
         date('now', '-16 days'),
@@ -570,6 +576,7 @@ VALUES
     (
         5,
         4,
+        (SELECT email FROM utilisateur WHERE id = 4),
         2,
         date('now', '-20 days'),
         date('now', '-6 days'),
@@ -583,6 +590,7 @@ INSERT INTO
     pret (
         id_livre,
         id_utilisateur,
+        email_emprunteur,
         id_bibliothecaire,
         date_pret,
         date_retour_prevue,
@@ -592,6 +600,7 @@ VALUES
     (
         1,
         5,
+        (SELECT email FROM utilisateur WHERE id = 5),
         2,
         date('now', '-2 months'),
         date('now', '-1 month'),
@@ -600,6 +609,7 @@ VALUES
     (
         2,
         3,
+        (SELECT email FROM utilisateur WHERE id = 3),
         2,
         date('now', '-3 months'),
         date('now', '-2 months'),
@@ -608,6 +618,7 @@ VALUES
     (
         3,
         4,
+        (SELECT email FROM utilisateur WHERE id = 4),
         2,
         date('now', '-4 months'),
         date('now', '-3 months'),
@@ -616,6 +627,7 @@ VALUES
     (
         4,
         5,
+        (SELECT email FROM utilisateur WHERE id = 5),
         2,
         date('now', '-5 months'),
         date('now', '-4 months'),
@@ -624,6 +636,7 @@ VALUES
     (
         5,
         3,
+        (SELECT email FROM utilisateur WHERE id = 3),
         2,
         date('now', '-6 months'),
         date('now', '-5 months'),
@@ -637,6 +650,7 @@ INSERT INTO
     pret (
         id_livre,
         id_utilisateur,
+        email_emprunteur,
         id_bibliothecaire,
         date_pret,
         date_retour_prevue,
@@ -646,6 +660,7 @@ VALUES
     (
         2,
         4,
+        (SELECT email FROM utilisateur WHERE id = 4),
         2,
         date('now', '-1 month'),
         date('now', '-14 days'),
