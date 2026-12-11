@@ -98,7 +98,7 @@ class Token
     }
 
     // function to count and save number of password request modif
-    public function registerPasswordResetRequest(string $email): bool
+    public function tokenRequest(string $email, string $typeToken): bool
     {
         // Normaliser l'adresse e-mail
         $emailHash = hash('sha256', strtolower(trim($email)));
@@ -111,6 +111,26 @@ class Token
         $since = $now->modify('-15 minutes')->format('Y-m-d H:i:s');
         $requestedAt = $now->format('Y-m-d H:i:s');
 
+        // get the type token by name
+        $sql = "
+            SELECT id
+            FROM type_token
+            WHERE nom = ?
+        ";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$typeToken]);
+
+        $type = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$type) {
+            throw new \RuntimeException(
+                "Le type de token" . $typeToken . "n'existe pas."
+            );
+        }
+
+        $idType = (int) $type['id'];
+
         try {
             $this->db->beginTransaction();
 
@@ -119,11 +139,12 @@ class Token
                 SELECT COUNT(*)
                 FROM password_reset_requests
                 WHERE email_hash = ?
+                AND id_type_token = ?
                 AND requested_at >= ?
             ";
 
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$emailHash, $since]);
+            $stmt->execute([$emailHash, $idType, $since]);
 
             $total = (int) $stmt->fetchColumn();
 
@@ -137,13 +158,14 @@ class Token
             $sql = "
                 INSERT INTO password_reset_requests (
                     email_hash,
+                    id_type_token,
                     requested_at
                 )
-                VALUES (?, ?)
+                VALUES (?, ?, ?)
             ";
 
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$emailHash, $requestedAt]);
+            $stmt->execute([$emailHash, $idType, $requestedAt]);
 
             $this->db->commit();
 

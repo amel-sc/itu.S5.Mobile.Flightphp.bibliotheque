@@ -155,21 +155,15 @@ CREATE TABLE IF NOT EXISTS token (
 );
 
 -- =========================================
--- 10. TABLE RESET PASSWORD REQUEST
+-- 10. TABLE TOKEN REQUEST
 -- =========================================
-CREATE TABLE IF NOT EXISTS password_reset_requests (
+CREATE TABLE IF NOT EXISTS token_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_type_token INTEGER NOT NULL,
     email_hash TEXT NOT NULL,
-    requested_at TEXT NOT NULL
-);
+    requested_at TEXT NOT NULL,
 
--- =========================================
--- 10. TABLE VERIFY EMAIL REQUEST
--- =========================================
-CREATE TABLE IF NOT EXISTS email_verify_requests (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email_hash TEXT NOT NULL,
-    requested_at TEXT NOT NULL
+    FOREIGN KEY (id_type_token) REFERENCES type_token(id) ON DELETE RESTRICT
 );
 
 -- =========================================
