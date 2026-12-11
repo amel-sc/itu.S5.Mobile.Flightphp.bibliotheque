@@ -227,6 +227,8 @@ class AuthController
             'titre' => 'Connexion',
             'messageErreur' => FlashData::getFlash('connexion-error'),
             'messageFlash' => FlashData::getFlash('connexion-succes'),
+            'erreurEmail' => FlashData::getFlash('email-error'),
+            'succesEmail' => FlashData::getFlash('email-success'),
             'old' => FlashData::getOldInput(),
         ]);
     }
