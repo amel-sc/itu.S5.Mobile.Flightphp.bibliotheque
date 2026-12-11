@@ -389,6 +389,10 @@ class UtilisateurController
         $this->app->render('profil/index', [
             'titre' => 'Profil utilisateur',
             'utilisateur' => $user,
+            'erreur' => FlashData::getFlash('email-error'),
+            'succes' => FlashData::getFlash('email-success'),
+            'profilError' => FlashData::getFlash('profil-error'),
+            'profilSuccess' => FlashData::getFlash('profil-success'),
             'nonce' => $this->app->get('csp_nonce')
         ]);
     }

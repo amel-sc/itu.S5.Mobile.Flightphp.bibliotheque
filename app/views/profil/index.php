@@ -32,6 +32,23 @@ $champs = [
         </div>
     </div>
 
+
+    <?php if (!empty($erreur)) { ?>
+        <div class="alert alert-danger" role="alert"><?= $erreur ?></div>
+    <?php } ?>
+
+    <?php if (!empty($succes)) { ?>
+        <div class="alert alert-success" role="alert"><?= $succes ?></div>
+    <?php } ?>
+
+    <?php if (!empty($profilError)) { ?>
+        <div class="alert alert-danger" role="alert"><?= $profilError ?></div>
+    <?php } ?>
+
+    <?php if (!empty($profilSuccess)) { ?>
+        <div class="alert alert-success" role="alert"><?= $profilSuccess ?></div>
+    <?php } ?>
+
     <div class="card col mb-3">
         <div class="card-header">
             <h2 class="h5 mb-0"><?= $e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h2>
@@ -53,14 +70,13 @@ $champs = [
         </div>
     </div>
 
-    <?php if ($utilisateur['email_verified_at'] == null) { ?>
+
         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
             <form id="formConfirmation" action="/email/ask-token" method="post">
                 <input type="hidden" name="email" value="<?= $utilisateur['email'] ?>">
                 <button class="btn btn-primary" type="submit">Vérifier mon email</button>
             </form>
         </div>
-    <?php } ?>
 </div>
 
 <?php require __DIR__ . '/../layouts/html-foot.php' ?>
