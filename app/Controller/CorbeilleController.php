@@ -9,6 +9,9 @@ use App\Model\Livre;
 use App\Model\Utilisateur;
 use App\Utils\Auth;
 use App\Utils\FlashData;
+use DateTime;
+use DateTimeZone;
+use Exception;
 use flight\Engine;
 
 /**
@@ -41,6 +44,23 @@ class CorbeilleController
         $this->utilisateur = $utilisateur;
         $this->auth = $auth;
         $this->journal = $journal;
+    }
+
+    // Écran de la corbeille : livres (gestion) et utilisateurs (administrateur)
+    public function index(): void
+    {
+        $estAdmin = $this->estAdmin();
+
+        $this->app->render('corbeille/index', [
+            'titre' => 'Corbeille',
+            'livres' => array_map([$this, 'avecDateLocale'], $this->livre->listerCorbeille()),
+            'utilisateurs' => $estAdmin
+                ? array_map([$this, 'avecDateLocale'], $this->utilisateur->listerCorbeille())
+                : [],
+            'estAdmin' => $estAdmin,
+            'messageFlash' => FlashData::getFlash('succes'),
+            'messageErreur' => FlashData::getFlash('erreur'),
+        ]);
     }
 
     // Restaurer un livre de la corbeille
@@ -161,6 +181,27 @@ class CorbeilleController
         }
 
         $this->terminer($resultat['succes'], $resultat['message']);
+    }
+
+    /**
+     * Ajoute supprime_le : deleted_at (UTC en base) dans le fuseau de l'application.
+     *
+     * @param array<string, mixed> $ligne
+     * @return array<string, mixed>
+     */
+    private function avecDateLocale(array $ligne): array
+    {
+        $deletedAt = (string) ($ligne['deleted_at'] ?? '');
+
+        try {
+            $date = new DateTime($deletedAt, new DateTimeZone('UTC'));
+            $ligne['supprime_le'] = $date->setTimezone(new DateTimeZone(date_default_timezone_get()))
+                ->format('d/m/Y H:i');
+        } catch (Exception $e) {
+            $ligne['supprime_le'] = $deletedAt;
+        }
+
+        return $ligne;
     }
 
     private function estAdmin(): bool

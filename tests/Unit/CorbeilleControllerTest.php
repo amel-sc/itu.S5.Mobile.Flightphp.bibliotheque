@@ -73,6 +73,67 @@ class CorbeilleControllerTest extends TestCase
         ]);
     }
 
+    /**
+     * Affiche l'écran de la corbeille et renvoie les données passées à la vue.
+     *
+     * @return array<string, mixed>
+     */
+    private function ecran(string $role): array
+    {
+        $donnees = [];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+        $app->expects($this->once())->method('render')
+            ->willReturnCallback(static function (string $vue, array $data) use (&$donnees): void {
+                $donnees = $data + ['vue' => $vue];
+            });
+
+        $auth = $this->createMock(Auth::class);
+        $auth->method('aUnRole')->willReturnCallback(
+            static fn (array $roles): bool => in_array($role, $roles, true)
+        );
+
+        $this->livre->method('listerCorbeille')->willReturn([
+            ['id' => 7, 'titre' => 'Le Petit Prince', 'deleted_at' => '2026-12-11 08:30:00', 'nb_prets' => 0],
+        ]);
+        $this->utilisateur->method('listerCorbeille')->willReturn([
+            ['id' => 3, 'email' => 'marie@exemple.com', 'deleted_at' => '2026-12-10 09:00:00', 'nb_prets' => 5],
+        ]);
+
+        (new CorbeilleController($app, $this->livre, $this->utilisateur, $auth, $this->journal))->index();
+
+        return $donnees;
+    }
+
+    // ---------- Écran ----------
+
+    public function testLAdministrateurVoitLesLivresEtLesUtilisateurs(): void
+    {
+        FlashData::setFlash('succes', 'Le livre a été restauré avec succès.');
+
+        $donnees = $this->ecran(Auth::ROLE_ADMIN);
+
+        $this->assertSame('corbeille/index', $donnees['vue']);
+        $this->assertTrue($donnees['estAdmin']);
+        $this->assertCount(1, $donnees['livres']);
+        $this->assertCount(1, $donnees['utilisateurs']);
+        $this->assertSame('Le livre a été restauré avec succès.', $donnees['messageFlash']);
+    }
+
+    public function testLeBibliothecaireNeVoitQueLesLivres(): void
+    {
+        $this->utilisateur->expects($this->never())->method('listerCorbeille');
+
+        $donnees = $this->ecran(Auth::ROLE_BIBLIOTHECAIRE);
+
+        $this->assertFalse($donnees['estAdmin']);
+        $this->assertCount(1, $donnees['livres']);
+        $this->assertSame([], $donnees['utilisateurs']);
+    }
+
     // ---------- Restauration ----------
 
     public function testRestaurationDUnLivreEstEnregistree(): void
