@@ -3,6 +3,16 @@
 <h1 class="mb-1">Connexion</h1>
 <p class="text-secondary mb-4">Accédez à vos prêts et à la gestion de la bibliothèque.</p>
 
+<?php if (!empty($link)) { ?>
+   <div class="alert alert-success">
+        <p>Votre lien dev vérification d'email :</p>
+
+        <a href="<?= htmlspecialchars($link) ?>">
+            <?= htmlspecialchars($link) ?>
+        </a>
+    </div>
+<?php } ?>
+
 <form action="/connexion" method="post" class="form-inline">
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
