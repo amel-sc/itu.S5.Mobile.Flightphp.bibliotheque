@@ -188,7 +188,7 @@ class PasswordController
 
         try {
             // Vérifier la limite de demandes
-            $allowed = $this->token->registerPasswordResetRequest($email);
+            $allowed = $this->token->tokenRequest($email, 'reset-password');
 
             if (!$allowed) {
                 FlashData::setFlash(
