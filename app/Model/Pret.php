@@ -405,7 +405,24 @@ class Pret
                 ];
             }
 
-            // 3. Vérifier que l'adhérent n'a pas déjà 3 prêts en cours
+            // 3. L'adhérent doit exister et ne pas être dans la corbeille ;
+            //    son email est copié dans le prêt (règle de la corbeille)
+            $stmt = $this->db->prepare(
+                'SELECT email FROM utilisateur WHERE id = :id AND deleted_at IS NULL'
+            );
+            $stmt->execute([':id' => $idUtilisateur]);
+            $emailEmprunteur = $stmt->fetchColumn();
+
+            if ($emailEmprunteur === false) {
+                $this->db->rollBack();
+
+                return [
+                    'succes' => false,
+                    'message' => 'Adhérent introuvable.'
+                ];
+            }
+
+            // 4. Vérifier que l'adhérent n'a pas déjà 3 prêts en cours
             $sql = "SELECT COUNT(*)
                 FROM pret p
                 INNER JOIN statut_pret s ON s.id = p.id_statut
@@ -428,7 +445,7 @@ class Pret
                 ];
             }
 
-            // 4. Récupérer le statut initial
+            // 5. Récupérer le statut initial
             $sql = "SELECT id
                 FROM statut_pret
                 WHERE LOWER(nom) IN ('en cours', 'en_cours')
@@ -446,10 +463,11 @@ class Pret
                 ];
             }
 
-            // 5. Enregistrer le prêt avec le bibliothécaire
+            // 6. Enregistrer le prêt avec le bibliothécaire
             $sql = "INSERT INTO pret (
                     id_livre,
                     id_utilisateur,
+                    email_emprunteur,
                     id_bibliothecaire,
                     date_retour_prevue,
                     id_statut
@@ -457,6 +475,7 @@ class Pret
                 VALUES (
                     :id_livre,
                     :id_utilisateur,
+                    :email_emprunteur,
                     :id_bibliothecaire,
                     DATE('now', '+14 days'),
                     :id_statut
@@ -467,13 +486,14 @@ class Pret
             $stmt->execute([
                 ':id_livre' => $idLivre,
                 ':id_utilisateur' => $idUtilisateur,
+                ':email_emprunteur' => (string) $emailEmprunteur,
                 ':id_bibliothecaire' => $idBibliothecaire,
                 ':id_statut' => $idStatut
             ]);
 
             $idPret = (int) $this->db->lastInsertId();
 
-            // 6. Historique : création du prêt (pas d'ancien statut)
+            // 7. Historique : création du prêt (pas d'ancien statut)
             $this->historique->enregistrer($idPret, null, (int) $idStatut, $idBibliothecaire);
 
             $this->db->commit();

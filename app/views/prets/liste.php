@@ -110,7 +110,9 @@ function lienTriPrets(string $colonne, string $libelle, string $tri, string $ord
 
                             <td>
                                 <?= htmlspecialchars(
-                                    $pret['prenom_adherent'] . ' ' . $pret['nom_adherent'],
+                                    ($pret['nom_adherent'] !== null
+                                    ? $pret['prenom_adherent'] . ' ' . $pret['nom_adherent']
+                                    : $pret['email_emprunteur'] . ' (compte supprimé)'),
                                     ENT_QUOTES,
                                     'UTF-8'
                                 ) ?>

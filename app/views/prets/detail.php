@@ -1,6 +1,7 @@
 <?php require __DIR__ . '/../layouts/html-head.php'; ?>
 
 <?php
+/** @var array<string, mixed> $pret  fourni par PretController::show() */
 $statutNormalise = strtolower(str_replace('_', ' ', (string) $pret['statut']));
 
 // Prêt en cours dont la date de retour est dépassée
@@ -41,7 +42,9 @@ $estGestion = in_array($role ?? 'visiteur', ['admin', 'bibliothecaire'], true);
             <p>
                 <strong>Adhérent :</strong>
                 <?= htmlspecialchars(
-                    $pret['prenom_adherent'] . ' ' . $pret['nom_adherent'],
+                    ($pret['nom_adherent'] !== null
+                    ? $pret['prenom_adherent'] . ' ' . $pret['nom_adherent']
+                    : $pret['email_emprunteur'] . ' (compte supprimé)'),
                     ENT_QUOTES,
                     'UTF-8'
                 ) ?>
