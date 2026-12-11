@@ -146,6 +146,13 @@ CREATE TABLE IF NOT EXISTS journal_action (
         NULL
 );
 
+-- Index pour l'écran /admin/journal (tri par date, filtres action / utilisateur)
+CREATE INDEX IF NOT EXISTS idx_journal_date ON journal_action(date_action);
+
+CREATE INDEX IF NOT EXISTS idx_journal_action ON journal_action(action, date_action);
+
+CREATE INDEX IF NOT EXISTS idx_journal_utilisateur ON journal_action(id_utilisateur, date_action);
+
 -- =========================================
 -- 12. TABLE NOTIFICATION
 -- =========================================

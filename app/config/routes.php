@@ -16,6 +16,7 @@
  */
 
 use App\Controller\AdherentController;
+use App\Controller\AuditLogController;
 use App\Controller\UtilisateurController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
@@ -77,7 +78,7 @@ $router->group('', function (Router $router) use ($app) {
         $router->get('/home', [HomeController::class, 'index']);
         $router->post('/deconnexion', [AuthController::class, 'deconnexion']);
         // utilisateur
-        $router->group('/profil', function (Router $router) { 
+        $router->group('/profil', function (Router $router) {
             $router->get('', [UtilisateurController::class, 'index']);
             $router->get('/form', [UtilisateurController::class, 'form']);
             $router->post('/form', [UtilisateurController::class, 'formControl']);
@@ -111,12 +112,12 @@ $router->group('', function (Router $router) use ($app) {
         $router->post('/prets/nouveau', [PretController::class, 'store']);
         $router->post('/prets/@id:[0-9]+/retour', [PretController::class, 'retourner']);
 
-        }, [GestionMiddleware::class]);
-        
+    }, [GestionMiddleware::class]);
+
     // =====================================
     // ADMIN
     // =====================================
-        
+
     $router->group('', function (Router $router) {
         // user
         $router->get('/user', [UtilisateurController::class, 'users']);
@@ -126,6 +127,9 @@ $router->group('', function (Router $router) use ($app) {
         $router->get('/user/form', [UtilisateurController::class, 'userForm']);
         $router->post('/user/form', [UtilisateurController::class, 'userFormControl']);
         // $router->post('/gestion/adherents/@id:[0-9]+/supprimer', [AdherentController::class, 'destroy']);
+
+        // Journal des actions (audit)
+        $router->get('/admin/journal', [AuditLogController::class, 'index']);
     }, [AdminMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, ContexteVueMiddleware::class]);

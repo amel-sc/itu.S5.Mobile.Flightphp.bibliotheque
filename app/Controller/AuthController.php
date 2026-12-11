@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Utils\Auth;
 use App\Utils\FlashData;
 use App\Model\Utilisateur;
@@ -16,24 +17,31 @@ class AuthController
     private Langue $langue;
     private Role $role;
     private Auth $auth;
+    private AuditLog $journal;
 
     public function __construct(
         Engine $app,
         Utilisateur $utilisateur,
         Langue $langue,
         Role $role,
-        Auth $auth
+        Auth $auth,
+        AuditLog $journal
     ) {
         $this->app = $app;
         $this->utilisateur = $utilisateur;
         $this->langue = $langue;
         $this->role = $role;
         $this->auth = $auth;
+        $this->journal = $journal;
     }
 
     // Déconnexion
     public function deconnexion(): void
     {
+        // Avant deconnecter() : ensuite l'utilisateur n'est plus connu
+        $idUtilisateur = $this->auth->id();
+        $this->journal->enregistrer(AuditLog::DECONNEXION, $idUtilisateur, 'utilisateur', $idUtilisateur);
+
         $this->auth->deconnecter();
 
         $this->app->redirect('/connexion');
@@ -89,7 +97,7 @@ class AuthController
         // Un nouvel inscrit est toujours adhérent (jamais un rôle choisi par le client)
         $role = $this->role->findByNom(Auth::ROLE_ADHERENT);
 
-        $this->utilisateur->new([
+        $idNouveau = $this->utilisateur->new([
             'email' => $old['email'],
             'nom' => $old['nom'],
             'prenom' => $old['prenom'],
@@ -97,6 +105,17 @@ class AuthController
             'id_role' => $role['id'],
             'mdp' => $data['mdp']
         ]);
+
+        // Journal : l'auteur est le nouvel inscrit lui-même
+        if ($idNouveau > 0) {
+            $this->journal->enregistrer(AuditLog::CREATION, $idNouveau, 'utilisateur', $idNouveau, [
+                'email' => $old['email'],
+                'nom' => $old['nom'],
+                'prenom' => $old['prenom'],
+                'role' => Auth::ROLE_ADHERENT,
+                'origine' => 'inscription',
+            ]);
+        }
 
         FlashData::setFlash('connexion-succes', 'Compte créé : vous pouvez vous connecter.');
 
@@ -135,6 +154,26 @@ class AuthController
             || !empty($user['deleted_at'])
             || !password_verify($mdp, (string) $user['mdp'])
         ) {
+            // Journal : motif précis réservé à l'administrateur (jamais le mot de passe)
+            $motif = 'mot_de_passe_incorrect';
+            if (!$user) {
+                $motif = 'email_inconnu';
+            } elseif (!empty($user['deleted_at'])) {
+                $motif = 'compte_supprime';
+            }
+
+            $this->journal->enregistrer(
+                AuditLog::CONNEXION_ECHEC,
+                null,
+                'utilisateur',
+                $user ? (int) $user['id'] : null,
+                [
+                    'email' => $email,
+                    'motif' => $motif,
+                    'ip' => $this->app->request()->ip,
+                ]
+            );
+
             FlashData::setFlash('connexion-error', 'Email ou mot de passe incorrect.');
             FlashData::setOldInput(['email' => $email]);
 
@@ -148,6 +187,14 @@ class AuthController
         // find role by id
         $role = $this->role->findById($user['id_role']);
         $_SESSION['role_user'] = $role['nom'];
+
+        $this->journal->enregistrer(
+            AuditLog::CONNEXION,
+            (int) $user['id'],
+            'utilisateur',
+            (int) $user['id'],
+            ['ip' => $this->app->request()->ip]
+        );
 
         FlashData::setFlash('succes', 'Connexion réussie. Bienvenue !');
         $this->app->redirect('/home');

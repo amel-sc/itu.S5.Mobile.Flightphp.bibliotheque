@@ -15,6 +15,7 @@ $menuGestion = [
 
 $menuAdmin = $menuGestion;
 $menuAdmin[] = ['User', '/user', 'utilisateur'];
+$menuAdmin[] = ['Journal', '/admin/journal', 'journal'];
 
 $menus = [
     'visiteur' => [

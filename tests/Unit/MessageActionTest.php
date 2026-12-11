@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Controller\HomeController;
 use App\Controller\LivreController;
 use App\Controller\PretController;
+use App\Model\AuditLog;
 use App\Model\Auteur;
 use App\Model\Genre;
 use App\Model\Livre;
@@ -90,7 +91,8 @@ class MessageActionTest extends TestCase
             $this->createMock(Genre::class),
             $this->createMock(Auteur::class),
             $this->createMock(Pret::class),
-            $this->createMock(Auth::class)
+            $this->createMock(Auth::class),
+            $this->createMock(AuditLog::class)
         );
     }
 
