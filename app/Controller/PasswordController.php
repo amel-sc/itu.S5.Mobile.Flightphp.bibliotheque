@@ -23,6 +23,104 @@ class PasswordController
         $this->token = $token;
     }
 
+    // function to control reset password of user
+    public function formControl(): void
+    {
+        $data = $this->app->request()->data->getData();
+
+        $token = trim($data['token'] ?? '');
+        $password = $data['password'] ?? '';
+        $passwordConfirm = $data['password_confirm'] ?? '';
+
+        // Vérifier la présence du token
+        if (empty($token)) {
+            FlashData::setFlash(
+                'password-error',
+                'Lien de réinitialisation invalide.'
+            );
+
+            $this->app->redirect('/password');
+            return;
+        }
+
+        // Vérifier les mots de passe
+        if (empty($password) || empty($passwordConfirm)) {
+            FlashData::setFlash(
+                'password-error',
+                'Veuillez remplir tous les champs.'
+            );
+
+            $this->app->redirect(
+                '/password/form?' . http_build_query(['token' => $token])
+            );
+            return;
+        }
+
+        // Vérifier la correspondance
+        if ($password !== $passwordConfirm) {
+            FlashData::setFlash(
+                'password-error',
+                'Les mots de passe ne correspondent pas.'
+            );
+
+            $this->app->redirect(
+                '/password/form?' . http_build_query(['token' => $token])
+            );
+            return;
+        }
+
+        // Vérifier la longueur minimale
+        if (strlen($password) < 8) {
+            FlashData::setFlash(
+                'password-error',
+                'Le mot de passe doit contenir au moins 8 caractères.'
+            );
+
+            $this->app->redirect(
+                '/password/form?' . http_build_query(['token' => $token])
+            );
+            return;
+        }
+
+        try {
+            // Hasher le nouveau mot de passe
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            // Modifier le mot de passe et utiliser le token
+            $success = $this->token->resetPassword(
+                $token,
+                $passwordHash
+            );
+
+            if (!$success) {
+                FlashData::setFlash(
+                    'password-error',
+                    'Ce lien est invalide ou a expiré.'
+                );
+
+                $this->app->redirect('/password');
+                return;
+            }
+
+            FlashData::setFlash(
+                'connexion-success',
+                'Votre mot de passe a été modifié avec succès.'
+            );
+
+            $this->app->redirect('/connexion');
+
+        } catch (\Throwable $th) {
+            error_log($th->getMessage());
+
+            FlashData::setFlash(
+                'password-error',
+                'Une erreur est survenue lors de la modification du mot de passe.'
+            );
+
+            $this->app->redirect('/password');
+        }
+    }
+
     // function to show page for reset password
     public function form(): void
     {
@@ -55,7 +153,9 @@ class PasswordController
             // Afficher le formulaire
             $this->app->render('password/form', [
                 'titre' => 'Modifier le mot de passe - Bibliothèque',
-                'token' => $token
+                'token' => $token,
+                'erreur' => FlashData::getFlash('password-error'),
+                'succes' => FlashData::getFlash('connexion-success'),
             ]);
 
         } catch (\Throwable $th) {
