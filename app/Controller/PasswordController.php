@@ -201,7 +201,7 @@ class PasswordController
             }
 
             // Générer le token
-            $token = $this->token->createTokenByEmail($email);
+            $token = $this->token->createTokenByEmail($email, 'reset-password');
 
             if ($token === null) {
                 FlashData::setFlash(
