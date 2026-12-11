@@ -162,7 +162,7 @@ class Token
     }
 
     // function to verify if token is valid
-    public function verifyToken(string $token): ?array
+    public function verifyToken(string $token, string $typeToken): ?array
     {
         $tokenHash = hash('sha256', $token);
 
@@ -171,7 +171,7 @@ class Token
             FROM token t
             INNER JOIN type_token tt ON tt.id = t.id_type
             WHERE t.token_hash = ?
-            AND tt.nom = 'reset-password'
+            AND tt.nom = ?
             AND t.expire_le > ?
             AND t.utilise_le IS NULL
         ";
@@ -179,6 +179,7 @@ class Token
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
             $tokenHash,
+            $typeToken,
             date('Y-m-d H:i:s')
         ]);
 

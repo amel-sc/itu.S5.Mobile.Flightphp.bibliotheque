@@ -138,7 +138,7 @@ class PasswordController
 
         try {
             // Vérifier le jeton
-            $tokenData = $this->token->verifyToken($token);
+            $tokenData = $this->token->verifyToken($token, 'reset-password');
 
             if (!$tokenData) {
                 FlashData::setFlash(
