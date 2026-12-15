@@ -1,6 +1,7 @@
 <?php
 namespace App\api;
 use Flight;
+
 class Reponse
 {
     public static function ok($data, int $code = 200): void
