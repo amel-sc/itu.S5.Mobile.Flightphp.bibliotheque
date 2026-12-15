@@ -9,6 +9,7 @@ use App\Utils\Auth;
 use App\Utils\FlashData;
 use flight\Engine;
 use Flight;
+use App\api\Reponse;
 
 class CommandeControllerV1
 {
@@ -35,16 +36,10 @@ class CommandeControllerV1
         $pret = $this->pret->trouver((int) $id);
 
         if ($pret == null) {
-            $this->app->json([
-                'success' => false,
-                'message' => 'Prêt introuvable'
-            ], 404);
+            Reponse::erreur("Prêt introuvable", 404);
             return;
         } else {
-            $this->app->json([
-                'success' => true,
-                'data' => $pret
-            ], 200);
+            Reponse::ok($pret);
         }
     }
 }

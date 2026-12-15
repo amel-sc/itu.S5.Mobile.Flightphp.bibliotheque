@@ -1,7 +1,31 @@
 <?php
+
 use App\api\v1\CommandeControllerV1;
+use App\api\Reponse;
+use App\Middleware\ContexteVueMiddleware;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
     Flight::route('GET /commandes/@id:[0-9]+', [CommandeControllerV1::class, 'lire']);
+});
+
+// routes for page not found
+Flight::map('notFound', function () use ($app, $container) {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        // Sinon : page HTML 404 (votre code existant)
+        /** @var ContexteVueMiddleware $contexte */
+        $contexte = $container->create(ContexteVueMiddleware::class);
+        $contexte->before([]);
+
+        $page = $app->view()->fetch('erreurs/404', [
+            'titre' => 'Page introuvable',
+        ]);
+
+        $reponse = $app->response();
+        $reponse->clearBody();
+        $reponse->status(404);
+        $reponse->write($page);
+    }
 });
