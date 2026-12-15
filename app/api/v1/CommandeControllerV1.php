@@ -8,6 +8,7 @@ use App\Helpers\Pagination;
 use App\Utils\Auth;
 use App\Utils\FlashData;
 use flight\Engine;
+use Flight;
 
 class CommandeControllerV1
 {
@@ -29,9 +30,21 @@ class CommandeControllerV1
         $this->app->json($prets);
     }
 
-    public static function lire(int $id): void
+    public function lire(string $id): void
     {
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+        $pret = $this->pret->trouver((int) $id);
+
+        if ($pret == null) {
+            $this->app->json([
+                'success' => false,
+                'message' => 'Prêt introuvable'
+            ], 404);
+            return;
+        } else {
+            $this->app->json([
+                'success' => true,
+                'data' => $pret
+            ], 200);
+        }
     }
 }
