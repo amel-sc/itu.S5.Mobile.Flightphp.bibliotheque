@@ -22,65 +22,11 @@ class CommandeControllerV1
         $this->pret = $pret;
     }
 
-    public static function lister(): void
+    public function lister(): void
     {
+        $prets = $this->pret->listerTous();
 
-        // Récupération des filtres
-        $recherche = $this->app->request()->query->q ?? '';
-        $statut = $this->app->request()->query->statut ?? '';
-        $dateDebut = $this->app->request()->query->date_debut ?? '';
-        $dateFin = $this->app->request()->query->date_fin ?? '';
-
-        // Tri
-        $tri = $this->app->request()->query->tri ?? 'date_pret';
-        $ordre = $this->app->request()->query->ordre ?? 'DESC';
-
-        // Pagination
-        $page = (int) ($this->app->request()->query->page ?? 1);
-        $limite = 10;
-
-        // Un adhérent ne voit que ses prêts ; la gestion voit tout (0 = pas de filtre)
-        $idAdherent = $this->auth->peutGerer() ? 0 : $this->auth->id();
-
-        // Nombre total de prêts
-        $total = $this->pret->compter(
-            $recherche,
-            $statut,
-            $dateDebut,
-            $dateFin,
-            $idAdherent
-        );
-
-        $params = [
-            'q' => $recherche,
-            'statut' => $statut,
-            'date_debut' => $dateDebut,
-            'date_fin' => $dateFin,
-            'tri' => $tri,
-            'ordre' => $ordre
-        ];
-
-        $pagination = new Pagination(
-            $total,
-            $limite,
-            $page,
-            $params,
-            '/prets'
-        );
-
-        // Récupération des prêts
-        $prets = $this->pret->rechercher(
-            $recherche,
-            $statut,
-            $dateDebut,
-            $dateFin,
-            $tri,
-            $ordre,
-            $limite,
-            $pagination->getOffset(),
-            $idAdherent
-        );
-        Flight::json($prets);
+        $this->app->json($prets);
     }
 
     public static function lire(int $id): void

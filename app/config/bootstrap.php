@@ -84,6 +84,7 @@ require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();
 require __DIR__ . $ds . 'routes.php';
+require __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'routes.php';
 
 // // Gestion des pages introuvables (HTTP 404)
 // $app->map('notFound', function () use ($app) {

@@ -1,5 +1,5 @@
 <?php
-use App\Api\V1\CommandeControllerV1;
+use App\api\v1\CommandeControllerV1;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
