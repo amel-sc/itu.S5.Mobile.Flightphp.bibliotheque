@@ -558,4 +558,39 @@ class Pret
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public static function valider(array $data, string $action = 'creation'): array
+    {
+        $erreurs = [];
+
+        if ($action === 'creation') {
+            if (!isset($data['id_livre']) || (int) $data['id_livre'] <= 0) {
+                $erreurs['id_livre'] = 'livre obligatoire';
+            }
+
+            if (!isset($data['id_utilisateur']) || (int) $data['id_utilisateur'] <= 0) {
+                $erreurs['id_utilisateur'] = 'adhérent obligatoire';
+            }
+        }
+
+        if ($action === 'modification') {
+            if (!isset($data['statut']) || !is_string($data['statut'])) {
+                $erreurs['statut'] = 'statut obligatoire';
+            } else {
+                $statut = self::normaliserStatut($data['statut']);
+
+                $statutsAutorises = [
+                    self::STATUT_EN_COURS,
+                    self::STATUT_RENDU,
+                    self::STATUT_ANNULE
+                ];
+
+                if (!in_array($statut, $statutsAutorises, true)) {
+                    $erreurs['statut'] = 'statut invalide';
+                }
+            }
+        }
+
+        return $erreurs;
+    }
 }

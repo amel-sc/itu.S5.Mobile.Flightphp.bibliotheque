@@ -45,20 +45,23 @@ class CommandeControllerV1
 
     public function creer(): void
     {
-        // Lire le corps de la requête JSON
         $data = json_decode(Flight::request()->getBody(), true);
+
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
 
-        $idLivre = (int) ($data['id_livre'] ?? 0);
-        $idUtilisateur = (int) ($data['id_utilisateur'] ?? 0);
+        $erreurs = Pret::valider($data, 'creation');
 
-        if ($idLivre <= 0 || $idUtilisateur <= 0) {
-            Reponse::erreur('Livre ou adhérent invalide', 400);
+        if (count($erreurs) > 0) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
+
+        $idLivre = (int) $data['id_livre'];
+        $idUtilisateur = (int) $data['id_utilisateur'];
 
         $idBibliothecaire = $this->auth->id();
 
@@ -99,14 +102,16 @@ class CommandeControllerV1
             return;
         }
 
-        $nouveauStatut = $data['statut'] ?? '';
+        $erreurs = Pret::valider($data, 'modification');
 
-        if (!is_string($nouveauStatut) || $nouveauStatut == '') {
-            Reponse::erreur('Le statut est obligatoire', 400);
+        if (count($erreurs) > 0) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
-        // Modifier le statut du prêt
+        $nouveauStatut = $data['statut'];
+
         $resultat = $this->pret->changerStatut(
             (int) $id,
             $nouveauStatut,
