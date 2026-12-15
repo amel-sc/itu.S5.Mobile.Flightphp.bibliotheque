@@ -547,14 +547,27 @@ class Pret
 
         return (int) $stmt->fetchColumn() > 0;
     }
-    public function listerTous(): array
+    public function listerTous(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        $sql = "SELECT *
-            FROM v_prets
-            ORDER BY date_pret DESC";
+        $sql = "SELECT * FROM v_prets WHERE 1=1";
+
+        $data = [];
+        if ($statut != null) {
+            $sql = $sql . " AND statut = :statut";
+            $data[':statut'] = $statut;
+        }
+
+        // add order by
+        $sql = $sql . " ORDER BY date_pret DESC";
+
+        if ($limite != null) {
+            $sql = $sql . " LIMIT :limite OFFSET :decalage";
+            $data[':limite'] = $limite;
+            $data[':decalage'] = $decalage;
+        }
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute();
+        $stmt->execute($data);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
