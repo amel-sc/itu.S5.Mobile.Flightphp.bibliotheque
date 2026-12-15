@@ -1,6 +1,5 @@
 <?php
 namespace App\api;
-
 use Flight;
 
 class Reponse
