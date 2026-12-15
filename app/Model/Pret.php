@@ -547,4 +547,15 @@ class Pret
 
         return (int) $stmt->fetchColumn() > 0;
     }
+    public function listerTous(): array
+    {
+        $sql = "SELECT *
+            FROM v_prets
+            ORDER BY date_pret DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
