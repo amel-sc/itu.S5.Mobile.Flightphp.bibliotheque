@@ -28,22 +28,68 @@ class CommandeControllerV2
     public function lister(): void
     {
         $request = $this->app->request();
-        $data = $request->query->getData();
+        $parametres = $request->query->getData();
 
-        $statut = $data['statut'] ?? null;
-        $limite = $data['limite'] ?? null;
-        $page = $data['page'] ?? null;
-        $offset = 0;
+        // Paramètres de pagination
+        $page = 1;
+        $limite = 10;
 
-        if ($limite != null && $page != null) {
-            $offset = ($page - 1) * $limite;
+        if (isset($parametres['page'])) {
+            $page = (int) $parametres['page'];
         }
 
+        if (isset($parametres['limite'])) {
+            $limite = (int) $parametres['limite'];
+        }
+
+        // Vérification des valeurs
+        if ($page < 1 || $limite < 1) {
+            ReponseV2::erreur(
+                'VALIDATION',
+                'La page et la limite doivent être positives.',
+                [],
+                400
+            );
+            return;
+        }
+
+        // Limite maximale de 100 résultats
+        if ($limite > 100) {
+            $limite = 100;
+        }
+
+        // Filtre par statut
+        $statut = null;
+
+        if (isset($parametres['statut']) && $parametres['statut'] !== '') {
+            $statut = $parametres['statut'];
+        }
+
+        // Calcul du décalage
+        $offset = ($page - 1) * $limite;
+
+        // Récupération des prêts
         $prets = $this->pret->listerTous($statut, $limite, $offset);
 
-        $resultat = array_map([CommandePresenterV2::class, 'presenter'], $prets);
+        // Transformation avec le Presenter V2
+        $resultat = array_map(
+            [CommandePresenterV2::class, 'presenter'],
+            $prets
+        );
 
-        $this->app->json($resultat);
+        // Nombre total de prêts correspondant au filtre
+        $statutPourCompter = str_replace('_', ' ', $statut ?? '');
+        $total = $this->pret->compter('', $statutPourCompter);
+
+        // Réponse V2
+        $this->app->json([
+            'data' => $resultat,
+            'meta' => [
+                'page' => $page,
+                'limite' => $limite,
+                'total' => $total
+            ]
+        ]);
     }
 
     public function lire(string $id): void
@@ -51,11 +97,17 @@ class CommandeControllerV2
         $pret = $this->pret->trouver((int) $id);
 
         if ($pret == null) {
-            Reponse::erreur("Prêt introuvable", 404);
+            ReponseV2::erreur(
+                'NOT_FOUND',
+                'Prêt introuvable.',
+                [],
+                404
+            );
             return;
-        } else {
-            Reponse::ok($pret);
         }
+
+        $resultat = CommandePresenterV2::presenter($pret);
+        ReponseV2::ok($resultat);
     }
 
     public function creer(): void
@@ -63,21 +115,29 @@ class CommandeControllerV2
         $data = json_decode(Flight::request()->getBody(), true);
 
         if (!is_array($data)) {
-            Reponse::erreur('Corps JSON invalide', 400);
+            ReponseV2::erreur(
+                'INVALID_JSON',
+                'Le corps JSON est invalide.',
+                [],
+                400
+            );
             return;
         }
 
         $erreurs = Pret::valider($data, 'creation');
 
         if (count($erreurs) > 0) {
-            $champ = array_key_first($erreurs);
-            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
+            ReponseV2::erreur(
+                'VALIDATION',
+                'Les données du prêt sont invalides.',
+                $erreurs,
+                400
+            );
             return;
         }
 
         $idLivre = (int) $data['id_livre'];
         $idUtilisateur = (int) $data['id_utilisateur'];
-
         $idBibliothecaire = $this->auth->id();
 
         $resultat = $this->pret->creer(
@@ -87,15 +147,20 @@ class CommandeControllerV2
         );
 
         if (!$resultat['succes']) {
-            Reponse::erreur($resultat['message'], 400);
+            ReponseV2::erreur(
+                'CREATION_IMPOSSIBLE',
+                $resultat['message'],
+                [],
+                400
+            );
             return;
         }
 
         $id = $resultat['id_pret'];
 
-        Flight::response()->header('Location', "/api/v1/commandes/$id");
+        Flight::response()->header('Location', "/api/v2/commandes/$id");
 
-        Reponse::ok([
+        ReponseV2::ok([
             'message' => 'Prêt créé avec succès',
             'id' => $id
         ], 201);
@@ -106,22 +171,36 @@ class CommandeControllerV2
         $pret = $this->pret->trouver((int) $id);
 
         if ($pret == null) {
-            Reponse::erreur('Prêt introuvable', 404);
+            ReponseV2::erreur(
+                'NOT_FOUND',
+                'Prêt introuvable.',
+                [],
+                404
+            );
             return;
         }
 
         $data = json_decode(Flight::request()->getBody(), true);
 
         if (!is_array($data)) {
-            Reponse::erreur('Corps JSON invalide', 400);
+            ReponseV2::erreur(
+                'INVALID_JSON',
+                'Le corps JSON est invalide.',
+                [],
+                400
+            );
             return;
         }
 
         $erreurs = Pret::valider($data, 'modification');
 
         if (count($erreurs) > 0) {
-            $champ = array_key_first($erreurs);
-            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
+            ReponseV2::erreur(
+                'VALIDATION',
+                'Les données de modification sont invalides.',
+                $erreurs,
+                400
+            );
             return;
         }
 
@@ -134,20 +213,30 @@ class CommandeControllerV2
         );
 
         if (!$resultat['succes']) {
-            Reponse::erreur($resultat['message'], 400);
+            ReponseV2::erreur(
+                'MODIFICATION_IMPOSSIBLE',
+                $resultat['message'],
+                [],
+                400
+            );
             return;
         }
 
-        Reponse::ok([
+        ReponseV2::ok([
             'message' => 'Prêt modifié avec succès'
-        ], 200);
+        ]);
     }
     public function supprimer(string $id): void
     {
         $pret = $this->pret->trouver((int) $id);
 
         if ($pret == null) {
-            Reponse::erreur('Prêt introuvable', 404);
+            ReponseV2::erreur(
+                'NOT_FOUND',
+                'Prêt introuvable.',
+                [],
+                404
+            );
             return;
         }
 
@@ -159,11 +248,16 @@ class CommandeControllerV2
         );
 
         if (!$resultat['succes']) {
-            Reponse::erreur($resultat['message'], 404);
+            ReponseV2::erreur(
+                'SUPPRESSION_IMPOSSIBLE',
+                $resultat['message'],
+                [],
+                400
+            );
             return;
         }
 
-        // Réponse sans contenu
+        // Suppression réussie : réponse sans contenu
         Flight::response()->status(204);
     }
 }

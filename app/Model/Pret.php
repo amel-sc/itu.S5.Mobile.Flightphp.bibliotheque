@@ -552,22 +552,30 @@ class Pret
         $sql = "SELECT * FROM v_prets WHERE 1=1";
 
         $data = [];
+
         if ($statut != null) {
-            $sql = $sql . " AND statut = :statut";
-            $data[':statut'] = $statut;
+            $sql .= " AND REPLACE(LOWER(statut), '_', ' ') = LOWER(:statut)";
+            $data[':statut'] = str_replace('_', ' ', $statut);
         }
 
-        // add order by
-        $sql = $sql . " ORDER BY date_pret DESC";
+        $sql .= " ORDER BY date_pret DESC";
 
         if ($limite != null) {
-            $sql = $sql . " LIMIT :limite OFFSET :decalage";
-            $data[':limite'] = $limite;
-            $data[':decalage'] = $decalage;
+            $sql .= " LIMIT :limite OFFSET :decalage";
         }
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($data);
+
+        if ($statut != null) {
+            $stmt->bindValue(':statut', $data[':statut'], PDO::PARAM_STR);
+        }
+
+        if ($limite != null) {
+            $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+            $stmt->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

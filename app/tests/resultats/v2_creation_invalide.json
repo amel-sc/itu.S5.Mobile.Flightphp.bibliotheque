@@ -1,0 +1,1 @@
+{"erreur":{"code":"VALIDATION","message":"Les donn\u00e9es du pr\u00eat sont invalides.","champs":{"id_livre":"livre obligatoire","id_utilisateur":"adh\u00e9rent obligatoire"}}}

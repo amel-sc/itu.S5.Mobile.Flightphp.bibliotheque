@@ -4,6 +4,7 @@ use App\api\v1\CommandeControllerV1;
 use App\api\v2\CommandeControllerV2;
 use App\api\Reponse;
 use App\Middleware\ContexteVueMiddleware;
+use App\api\v2\ReponseV2;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
@@ -23,7 +24,14 @@ Flight::group('/api/v2', function () {
 
 // routes for page not found
 Flight::map('notFound', function () use ($app, $container) {
-    if (str_starts_with(Flight::request()->url, '/api')) {
+    if (str_starts_with(Flight::request()->url, '/api/v2')) {
+        ReponseV2::erreur(
+            'NOT_FOUND',
+            'Route API introuvable.',
+            [],
+            404
+        );
+    } elseif (str_starts_with(Flight::request()->url, '/api')) {
         Reponse::erreur('Route introuvable', 404);
     } else {
         // Sinon : page HTML 404 (votre code existant)
