@@ -165,20 +165,31 @@ class PretController
     }
 
     // Enregistrement d'un prêt
+// Enregistrement d'un prêt
     public function store(): void
     {
         $donnees = $this->app->request()->data->getData();
-        $idLivre = (int) ($donnees['id_livre'] ?? 0);
-        $idUtilisateur = (int) ($donnees['id_utilisateur'] ?? 0);
 
-        // Le bibliothécaire (ou l'admin) connecté qui enregistre le prêt
-        $idBibliothecaire = $this->auth->id();
+        // Validation commune avec l'API
+        $erreurs = Pret::valider($donnees, 'creation');
 
-        if ($idLivre <= 0 || $idUtilisateur <= 0) {
-            FlashData::setFlash('erreur', 'Veuillez sélectionner un adhérent et un livre valides.');
+        if (count($erreurs) > 0) {
+            $champ = array_key_first($erreurs);
+
+            FlashData::setFlash(
+                'erreur',
+                $champ . ' : ' . $erreurs[$champ]
+            );
+
             $this->app->redirect('/prets/nouveau');
             return;
         }
+
+        $idLivre = (int) $donnees['id_livre'];
+        $idUtilisateur = (int) $donnees['id_utilisateur'];
+
+        // Bibliothécaire ou administrateur connecté
+        $idBibliothecaire = $this->auth->id();
 
         $resultat = $this->pret->creer(
             $idLivre,
