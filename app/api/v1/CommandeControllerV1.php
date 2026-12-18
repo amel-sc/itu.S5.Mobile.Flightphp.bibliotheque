@@ -6,6 +6,7 @@ use App\Utils\Auth;
 use flight\Engine;
 use Flight;
 use App\api\Reponse;
+use App\api\v1\CommandePresenterV1;
 
 class CommandeControllerV1
 {
@@ -28,7 +29,9 @@ class CommandeControllerV1
     {
         $prets = $this->pret->listerTous();
 
-        $this->app->json($prets);
+        $resultat = array_map([CommandePresenterV1::class, 'presenter'], $prets);
+
+        $this->app->json($resultat);
     }
 
     public function lire(string $id): void
