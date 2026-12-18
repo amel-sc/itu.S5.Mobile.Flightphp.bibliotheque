@@ -611,7 +611,6 @@ class Pret
                 }
             }
         }
-
         return $erreurs;
     }
 }
